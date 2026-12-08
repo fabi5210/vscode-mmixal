@@ -2,7 +2,7 @@
   "name": "vscode-mmixal",
   "displayName": "MMIX Assembly (MMIXAL)",
   "description": "Precise syntax highlighting, hover docs for all 256 opcodes, completion, outline, go-to-definition and diagnostics for Knuth's MMIX assembly language.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "fabi-de",
   "license": "MIT",
   "icon": "icons/icon.png",
