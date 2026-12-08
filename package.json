@@ -1,0 +1,66 @@
+{
+  "name": "vscode-mmixal",
+  "displayName": "MMIX Assembly (MMIXAL)",
+  "description": "Precise syntax highlighting, hover docs for all 256 opcodes, completion, outline, go-to-definition and diagnostics for Knuth's MMIX assembly language.",
+  "version": "0.1.0",
+  "publisher": "fabi5210",
+  "license": "MIT",
+  "icon": "icons/icon.png",
+  "repository": { "type": "git", "url": "https://github.com/fabi5210/vscode-mmixal" },
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages", "Snippets"],
+  "keywords": ["mmix", "mmixal", "knuth", "taocp", "assembly", "asm"],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "languages": [
+      {
+        "id": "mmix",
+        "aliases": ["MMIX", "MMIXAL", "mmix"],
+        "extensions": [".mms", ".mmix", ".mmixal"],
+        "configuration": "./language-configuration.json",
+        "icon": { "light": "./icons/mmix-file-light.svg", "dark": "./icons/mmix-file-dark.svg" }
+      }
+    ],
+    "grammars": [
+      { "language": "mmix", "scopeName": "source.mmix", "path": "./syntaxes/mmix.tmLanguage.json" }
+    ],
+    "snippets": [{ "language": "mmix", "path": "./snippets/mmix.code-snippets" }],
+    "configurationDefaults": {
+      "[mmix]": {
+        "editor.colorDecorators": false,
+        "editor.defaultColorDecorators": "never",
+        "editor.insertSpaces": false,
+        "editor.tabSize": 8,
+        "editor.detectIndentation": false,
+        "editor.wordBasedSuggestions": "off"
+      }
+    },
+    "configuration": {
+      "title": "MMIX",
+      "properties": {
+        "mmix.diagnostics.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Report unknown opcodes, invalid registers, undefined and duplicate labels."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build:grammar": "node scripts/build-grammar.mjs",
+    "build": "npm run build:grammar && esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js --minify",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build:grammar && esbuild src/core.ts --bundle --platform=node --format=cjs --outfile=out/core.cjs --log-level=warning && node --test test/*.test.mjs",
+    "package": "npm run build && vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "~1.85.0",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.0",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.1.0"
+  }
+}

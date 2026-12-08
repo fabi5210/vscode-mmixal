@@ -1,0 +1,13 @@
+.vscode/**
+node_modules/**
+src/**
+test/**
+scripts/**
+out/**
+examples/**
+docs/**
+tsconfig.json
+**/*.map
+.gitignore
+icons/icon.svg
+data/**

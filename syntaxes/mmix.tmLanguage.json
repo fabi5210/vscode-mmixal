@@ -1,0 +1,318 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "MMIX",
+  "scopeName": "source.mmix",
+  "fileTypes": [
+    "mms",
+    "mmix",
+    "mmixal"
+  ],
+  "patterns": [
+    {
+      "include": "#line-comment"
+    },
+    {
+      "include": "#label-comment"
+    },
+    {
+      "include": "#statement"
+    },
+    {
+      "include": "#label-only"
+    },
+    {
+      "match": "[ \\t]*(;)",
+      "captures": {
+        "1": {
+          "name": "punctuation.terminator.statement.mmix"
+        }
+      }
+    }
+  ],
+  "repository": {
+    "line-comment": {
+      "comment": "A line whose label field (or, if indented, opcode field) does not start with a letter or digit is a comment.",
+      "match": "^[ \\t]*([^A-Za-z0-9_:\\s].*)$",
+      "captures": {
+        "1": {
+          "name": "comment.line.mmix"
+        }
+      }
+    },
+    "label-comment": {
+      "comment": "An opcode field that does not start with a letter/digit is empty: mmixal ignores the rest of the line.",
+      "match": "(?:^|(?<=;))([^\\s;]*)[ \\t]+([^A-Za-z0-9_:\\s;].*)$",
+      "captures": {
+        "1": {
+          "patterns": [
+            {
+              "include": "#label-definition"
+            }
+          ]
+        },
+        "2": {
+          "name": "comment.line.mmix"
+        }
+      }
+    },
+    "label-only": {
+      "match": "^([A-Za-z_:][A-Za-z0-9_:]*|\\dH)[ \\t]*$",
+      "captures": {
+        "1": {
+          "patterns": [
+            {
+              "include": "#label-definition"
+            }
+          ]
+        }
+      }
+    },
+    "statement": {
+      "begin": "(?:^|(?<=;))([^\\s;]*)([ \\t]+)([^\\s;]+)",
+      "beginCaptures": {
+        "1": {
+          "patterns": [
+            {
+              "include": "#label-definition"
+            }
+          ]
+        },
+        "3": {
+          "patterns": [
+            {
+              "match": "(?<![^\\s;])(?:PREFIX|TETRA|LOCAL|BSPEC|ESPEC|GREG|BYTE|WYDE|OCTA|LOC|IS)$",
+              "name": "storage.type.pseudo-op.mmix"
+            },
+            {
+              "match": "(?<![^\\s;])(?:LDUNC|LDVTS|CSWAP|PRELD|PREGO|LDBU|LDWU|LDTU|LDOU|LDSF|LDHT|LDB|LDW|LDT|LDO|LDA)$",
+              "name": "keyword.other.instruction.memory.load.mmix"
+            },
+            {
+              "match": "(?<![^\\s;])(?:STUNC|PREST|STBU|STWU|STTU|STOU|STSF|STHT|STCO|STB|STW|STT|STO)$",
+              "name": "keyword.other.instruction.memory.store.mmix"
+            },
+            {
+              "match": "(?<![^\\s;])(?:16ADDU|2ADDU|4ADDU|8ADDU|ADDU|SUBU|MULU|DIVU|NEGU|CMPU|ADD|SUB|MUL|DIV|NEG|CMP|SLU|SRU|SL|SR)$",
+              "name": "keyword.other.instruction.arithmetic.mmix"
+            },
+            {
+              "match": "(?<![^\\s;])(?:ANDN|NAND|NXOR|BDIF|WDIF|TDIF|ODIF|SADD|MXOR|AND|XOR|ORN|NOR|MUX|MOR|OR)$",
+              "name": "keyword.other.instruction.bitwise.mmix"
+            },
+            {
+              "match": "(?<![^\\s;])(?:ANDNMH|ANDNML|SETMH|SETML|INCMH|INCML|ANDNH|ANDNL|SETH|SETL|INCH|INCL|ORMH|ORML|ORH|ORL|SET)$",
+              "name": "keyword.other.instruction.immediate.mmix"
+            },
+            {
+              "match": "(?<![^\\s;])(?:SFLOTU|FSQRT|FLOTU|SFLOT|FCMPE|FEQLE|FADD|FSUB|FMUL|FDIV|FREM|FINT|FIXU|FLOT|FCMP|FEQL|FUNE|FIX|FUN)$",
+              "name": "keyword.other.instruction.float.mmix"
+            },
+            {
+              "match": "(?<![^\\s;])(?:CSOD|CSNN|CSNZ|CSNP|CSEV|ZSOD|ZSNN|ZSNZ|ZSNP|ZSEV|CSN|CSZ|CSP|ZSN|ZSZ|ZSP)$",
+              "name": "keyword.other.instruction.conditional.mmix"
+            },
+            {
+              "match": "(?<![^\\s;])(?:PBOD|PBNN|PBNZ|PBNP|PBEV|BOD|BNN|BNZ|BNP|BEV|PBN|PBZ|PBP|BN|BZ|BP)$",
+              "name": "keyword.control.instruction.branch.mmix"
+            },
+            {
+              "match": "(?<![^\\s;])(?:PUSHGO|PUSHJ|GETA|JMP|POP|GO)$",
+              "name": "keyword.control.instruction.jump.mmix"
+            },
+            {
+              "match": "(?<![^\\s;])(?:RESUME|UNSAVE|SYNCID|SYNCD|TRAP|TRIP|SAVE|SYNC|SWYM|GET|PUT)$",
+              "name": "keyword.control.instruction.system.mmix"
+            },
+            {
+              "match": "(?<![^\\s;]).+$",
+              "name": "invalid.illegal.unknown-opcode.mmix"
+            }
+          ]
+        }
+      },
+      "end": "(?=[ \\t]*;)|$",
+      "name": "meta.statement.mmix",
+      "patterns": [
+        {
+          "name": "meta.operands.mmix",
+          "begin": "\\G[ \\t]+(?=[^\\s;])",
+          "end": "(?=[ \\t]*;)|$",
+          "patterns": [
+            {
+              "include": "#trailing-comment"
+            },
+            {
+              "include": "#operand"
+            }
+          ]
+        }
+      ]
+    },
+    "label-definition": {
+      "patterns": [
+        {
+          "match": "(?<![^\\s;])\\dH$",
+          "name": "entity.name.label.local.mmix"
+        },
+        {
+          "match": "(?<![^\\s;])[A-Za-z_:][A-Za-z0-9_:]*$",
+          "name": "entity.name.function.label.mmix"
+        },
+        {
+          "match": "(?<![^\\s;]).+$",
+          "name": "invalid.illegal.label.mmix"
+        }
+      ]
+    },
+    "trailing-comment": {
+      "comment": "The operand field ends at the first blank outside a string; unless a ';' follows, the rest of the line is a comment.",
+      "match": "[ \\t]+([^\\s;].*)?$",
+      "captures": {
+        "1": {
+          "name": "comment.line.trailing.mmix"
+        }
+      }
+    },
+    "operand": {
+      "patterns": [
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#char"
+        },
+        {
+          "include": "#register"
+        },
+        {
+          "include": "#local-reference"
+        },
+        {
+          "include": "#number"
+        },
+        {
+          "include": "#special-register"
+        },
+        {
+          "include": "#predefined"
+        },
+        {
+          "include": "#symbol"
+        },
+        {
+          "match": "@",
+          "name": "variable.language.location-counter.mmix"
+        },
+        {
+          "match": "<<|>>|//|[-+*/%&|^~]",
+          "name": "keyword.operator.arithmetic.mmix"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.operand.mmix"
+        },
+        {
+          "match": "[()]",
+          "name": "punctuation.section.parens.mmix"
+        },
+        {
+          "match": "[^\\s;]",
+          "name": "invalid.illegal.character.mmix"
+        }
+      ]
+    },
+    "string": {
+      "name": "string.quoted.double.mmix",
+      "begin": "\"",
+      "end": "\"|$",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.mmix"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.mmix"
+        }
+      }
+    },
+    "char": {
+      "match": "(')(.)(')",
+      "name": "string.quoted.single.char.mmix",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.string.begin.mmix"
+        },
+        "2": {
+          "name": "constant.character.mmix"
+        },
+        "3": {
+          "name": "punctuation.definition.string.end.mmix"
+        }
+      }
+    },
+    "register": {
+      "patterns": [
+        {
+          "match": "(\\$)(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(?![A-Za-z0-9_:])",
+          "name": "variable.language.register.mmix",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.register.mmix"
+            }
+          }
+        },
+        {
+          "match": "\\$\\d+(?![A-Za-z_:])",
+          "name": "invalid.illegal.register.mmix"
+        },
+        {
+          "match": "\\$",
+          "name": "keyword.operator.register.mmix"
+        }
+      ]
+    },
+    "number": {
+      "comment": "#FF is a hexadecimal constant in MMIXAL — never a color.",
+      "patterns": [
+        {
+          "match": "(#)[0-9A-Fa-f]+(?![A-Za-z0-9_:])",
+          "name": "constant.numeric.hex.mmix",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.numeric.hex.mmix"
+            }
+          }
+        },
+        {
+          "match": "#[0-9A-Za-z_]*",
+          "name": "invalid.illegal.numeric.hex.mmix"
+        },
+        {
+          "match": "\\d+(?![A-Za-z0-9_:])",
+          "name": "constant.numeric.decimal.mmix"
+        },
+        {
+          "match": "\\d+[A-Za-z0-9_:]+",
+          "name": "invalid.illegal.numeric.mmix"
+        }
+      ]
+    },
+    "local-reference": {
+      "match": "\\d[BF](?![A-Za-z0-9_:])",
+      "name": "variable.other.label.local.mmix"
+    },
+    "special-register": {
+      "match": "(?<![A-Za-z0-9_:])(?:rBB|rTT|rWW|rXX|rYY|rZZ|rA|rB|rC|rD|rE|rF|rG|rH|rI|rJ|rK|rL|rM|rN|rO|rP|rQ|rR|rS|rT|rU|rV|rW|rX|rY|rZ)(?![A-Za-z0-9_:])",
+      "name": "variable.language.special-register.mmix"
+    },
+    "predefined": {
+      "match": "(?<![A-Za-z0-9_:])(?:BinaryReadWrite|ROUND_CURRENT|Stack_Segment|Data_Segment|Pool_Segment|BinaryWrite|BinaryRead|ROUND_DOWN|ROUND_NEAR|TextWrite|ROUND_OFF|D_Handler|V_Handler|W_Handler|I_Handler|O_Handler|U_Handler|Z_Handler|X_Handler|TextRead|ROUND_UP|Fclose|Fgetws|Fwrite|Fputws|StdOut|StdErr|Fopen|Fread|Fgets|Fputs|Fseek|Ftell|StdIn|D_BIT|V_BIT|W_BIT|I_BIT|O_BIT|U_BIT|Z_BIT|X_BIT|Halt|Inf)(?![A-Za-z0-9_:])",
+      "name": "support.constant.predefined.mmix"
+    },
+    "symbol": {
+      "match": "[A-Za-z_:][A-Za-z0-9_:]*",
+      "name": "variable.other.symbol.mmix"
+    }
+  }
+}

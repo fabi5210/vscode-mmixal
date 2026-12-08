@@ -1,0 +1,2434 @@
+{
+  "instructions": [
+    {
+      "name": "TRAP",
+      "opcodes": [
+        "0x00"
+      ],
+      "category": "system",
+      "operands": "X,Y,Z",
+      "summary": "trap",
+      "effect": "rWW ← @+4, rXX ← #80000000‖instruction, rYY ← $Y, rZZ ← $Z, rBB ← $255, $255 ← rJ, @ ← rT",
+      "description": "Forced trap to the operating system: interrupts the program and jumps to the address in rT, saving state in rWW, rXX, rYY, rZZ and rBB. In the MMIX simulator, TRAP 0,Y,Z with Y = Halt, Fopen, Fputs, … performs the corresponding system call; the result is returned in $255.",
+      "timing": "5υ"
+    },
+    {
+      "name": "FCMP",
+      "opcodes": [
+        "0x01"
+      ],
+      "category": "float",
+      "operands": "$X,$Y,$Z",
+      "summary": "floating compare",
+      "effect": "s($X) ← [f($Y) > f($Z)] − [f($Y) < f($Z)]",
+      "description": "Sets $X to −1, 0 or 1 according as the floating-point value in $Y is less than, equal to, or greater than $Z. If either operand is NaN, $X is set to 0 and an invalid exception (I) occurs.",
+      "timing": "υ"
+    },
+    {
+      "name": "FUN",
+      "opcodes": [
+        "0x02"
+      ],
+      "category": "float",
+      "operands": "$X,$Y,$Z",
+      "summary": "floating unordered",
+      "effect": "s($X) ← [f($Y) ∥ f($Z)]",
+      "description": "Sets $X to 1 if $Y and $Z are unordered (at least one of them is NaN), otherwise to 0. No exceptions are raised.",
+      "timing": "υ"
+    },
+    {
+      "name": "FEQL",
+      "opcodes": [
+        "0x03"
+      ],
+      "category": "float",
+      "operands": "$X,$Y,$Z",
+      "summary": "floating equal to",
+      "effect": "s($X) ← [f($Y) = f($Z)]",
+      "description": "Sets $X to 1 if the floating-point numbers in $Y and $Z are equal (so +0 = −0), otherwise to 0. NaN is never equal to anything; no exceptions are raised.",
+      "timing": "υ"
+    },
+    {
+      "name": "FADD",
+      "opcodes": [
+        "0x04"
+      ],
+      "category": "float",
+      "operands": "$X,$Y,$Z",
+      "summary": "floating add",
+      "effect": "f($X) ← f($Y) + f($Z)",
+      "description": "Adds two IEEE 754 double-precision numbers, rounding according to the current mode in rA. May raise overflow (O), underflow (U), inexact (X) or invalid (I, e.g. ∞ − ∞) exceptions.",
+      "timing": "4υ"
+    },
+    {
+      "name": "FIX",
+      "opcodes": [
+        "0x05"
+      ],
+      "category": "float",
+      "operands": "$X,ROUND,$Z",
+      "summary": "convert floating to fixed",
+      "effect": "s($X) ← int f($Z)",
+      "description": "Converts the floating-point number in $Z to a signed 64-bit integer, rounding with the optional mode Y (ROUND_OFF, ROUND_UP, ROUND_DOWN, ROUND_NEAR; default current rA mode). If the result does not fit in 64 bits, a float-to-fix overflow (W) occurs and the low 64 bits are kept; NaN or infinity raises invalid (I).",
+      "timing": "4υ"
+    },
+    {
+      "name": "FSUB",
+      "opcodes": [
+        "0x06"
+      ],
+      "category": "float",
+      "operands": "$X,$Y,$Z",
+      "summary": "floating subtract",
+      "effect": "f($X) ← f($Y) − f($Z)",
+      "description": "Subtracts the floating-point number in $Z from $Y, rounding according to rA. May raise overflow, underflow, inexact or invalid exceptions.",
+      "timing": "4υ"
+    },
+    {
+      "name": "FIXU",
+      "opcodes": [
+        "0x07"
+      ],
+      "category": "float",
+      "operands": "$X,ROUND,$Z",
+      "summary": "convert floating to fixed unsigned",
+      "effect": "u($X) ← (int f($Z)) mod 2^64",
+      "description": "Like FIX, but the integer result is reduced modulo 2^64 and no float-to-fix overflow is reported (NaN or infinity still raise invalid). Rounding mode Y is optional.",
+      "timing": "4υ"
+    },
+    {
+      "name": "FLOT",
+      "opcodes": [
+        "0x08",
+        "0x09"
+      ],
+      "category": "float",
+      "operands": "$X,ROUND,$Z|Z",
+      "summary": "convert fixed to floating",
+      "effect": "f($X) ← s($Z)",
+      "description": "Converts the signed integer $Z (or the unsigned byte Z) to the nearest double-precision floating-point number, rounding with the optional mode Y. Only the inexact (X) exception can occur.",
+      "timing": "4υ"
+    },
+    {
+      "name": "FLOTU",
+      "opcodes": [
+        "0x0A",
+        "0x0B"
+      ],
+      "category": "float",
+      "operands": "$X,ROUND,$Z|Z",
+      "summary": "convert fixed to floating unsigned",
+      "effect": "f($X) ← u($Z)",
+      "description": "Converts the unsigned 64-bit integer $Z (or the byte Z) to double-precision floating point, rounding with the optional mode Y. Only inexact (X) can occur.",
+      "timing": "4υ"
+    },
+    {
+      "name": "SFLOT",
+      "opcodes": [
+        "0x0C",
+        "0x0D"
+      ],
+      "category": "float",
+      "operands": "$X,ROUND,$Z|Z",
+      "summary": "convert fixed to short float",
+      "effect": "f($X) ← f(T) ← s($Z)",
+      "description": "Converts the signed integer $Z (or Z) to the nearest short (32-bit) float value, i.e. rounds to single precision, and stores it in $X in double format. Only inexact (X) can occur.",
+      "timing": "4υ"
+    },
+    {
+      "name": "SFLOTU",
+      "opcodes": [
+        "0x0E",
+        "0x0F"
+      ],
+      "category": "float",
+      "operands": "$X,ROUND,$Z|Z",
+      "summary": "convert fixed to short float unsigned",
+      "effect": "f($X) ← f(T) ← u($Z)",
+      "description": "Like SFLOT, but treats $Z (or Z) as an unsigned integer. The result is rounded to single precision and stored in double format.",
+      "timing": "4υ"
+    },
+    {
+      "name": "FMUL",
+      "opcodes": [
+        "0x10"
+      ],
+      "category": "float",
+      "operands": "$X,$Y,$Z",
+      "summary": "floating multiply",
+      "effect": "f($X) ← f($Y) × f($Z)",
+      "description": "Multiplies two double-precision numbers, rounding according to rA. May raise overflow, underflow, inexact or invalid (0 × ∞) exceptions.",
+      "timing": "4υ"
+    },
+    {
+      "name": "FCMPE",
+      "opcodes": [
+        "0x11"
+      ],
+      "category": "float",
+      "operands": "$X,$Y,$Z",
+      "summary": "floating compare (with respect to epsilon)",
+      "effect": "s($X) ← [f($Y) ≻ f($Z) (f(rE))] − [f($Y) ≺ f($Z) (f(rE))]",
+      "description": "Compares $Y and $Z with respect to the tolerance ε in rE: $X becomes 0 if they are approximately equal within ε (relative to their magnitudes), otherwise −1 or 1 as for FCMP. NaN operands (or invalid ε) give 0 and raise invalid (I).",
+      "timing": "4υ"
+    },
+    {
+      "name": "FUNE",
+      "opcodes": [
+        "0x12"
+      ],
+      "category": "float",
+      "operands": "$X,$Y,$Z",
+      "summary": "floating unordered (with respect to epsilon)",
+      "effect": "s($X) ← [f($Y) ∥ f($Z) (f(rE))]",
+      "description": "Sets $X to 1 if $Y, $Z or the tolerance ε in rE is NaN, otherwise to 0. No exceptions are raised.",
+      "timing": "υ"
+    },
+    {
+      "name": "FEQLE",
+      "opcodes": [
+        "0x13"
+      ],
+      "category": "float",
+      "operands": "$X,$Y,$Z",
+      "summary": "floating equivalent (with respect to epsilon)",
+      "effect": "s($X) ← [f($Y) ≈ f($Z) (f(rE))]",
+      "description": "Sets $X to 1 if $Y and $Z are equivalent within the tolerance ε in rE (each lies in the ε-neighbourhood of the other), otherwise 0. NaN operands raise invalid (I).",
+      "timing": "4υ"
+    },
+    {
+      "name": "FDIV",
+      "opcodes": [
+        "0x14"
+      ],
+      "category": "float",
+      "operands": "$X,$Y,$Z",
+      "summary": "floating divide",
+      "effect": "f($X) ← f($Y) / f($Z)",
+      "description": "Divides $Y by $Z in double precision, rounding according to rA. Division of a nonzero number by zero raises floating divide by zero (Z); 0/0 or ∞/∞ raise invalid (I); overflow, underflow and inexact may also occur.",
+      "timing": "40υ"
+    },
+    {
+      "name": "FSQRT",
+      "opcodes": [
+        "0x15"
+      ],
+      "category": "float",
+      "operands": "$X,ROUND,$Z",
+      "summary": "floating square root",
+      "effect": "f($X) ← f($Z)^(1/2)",
+      "description": "Sets $X to the square root of the floating-point number $Z, rounding with the optional mode Y. The square root of a negative nonzero number is NaN and raises invalid (I); √−0 = −0.",
+      "timing": "40υ"
+    },
+    {
+      "name": "FREM",
+      "opcodes": [
+        "0x16"
+      ],
+      "category": "float",
+      "operands": "$X,$Y,$Z",
+      "summary": "floating remainder",
+      "effect": "f($X) ← f($Y) rem f($Z)",
+      "description": "Sets $X to the IEEE remainder $Y − n·$Z, where n is the integer nearest to $Y/$Z (ties to even). The result is exact; invalid (I) is raised if $Y is infinite or $Z is zero.",
+      "timing": "4υ"
+    },
+    {
+      "name": "FINT",
+      "opcodes": [
+        "0x17"
+      ],
+      "category": "float",
+      "operands": "$X,ROUND,$Z",
+      "summary": "floating integerize",
+      "effect": "f($X) ← int f($Z)",
+      "description": "Rounds the floating-point number $Z to an integer value, still in floating-point format, using the optional rounding mode Y (default from rA). Inexact (X) may occur.",
+      "timing": "4υ"
+    },
+    {
+      "name": "MUL",
+      "opcodes": [
+        "0x18",
+        "0x19"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "multiply",
+      "effect": "s($X) ← s($Y) × s($Z)",
+      "description": "Multiplies the signed 64-bit integers $Y and $Z (or Z) and stores the low 64 bits in $X. Integer overflow (V) occurs if the product does not fit in a signed octabyte.",
+      "timing": "10υ"
+    },
+    {
+      "name": "MULU",
+      "opcodes": [
+        "0x1A",
+        "0x1B"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "multiply unsigned",
+      "effect": "u(rH $X) ← u($Y) × u($Z)",
+      "description": "Multiplies the unsigned integers $Y and $Z (or Z) giving a 128-bit product: the high 64 bits go to rH and the low 64 bits to $X. No overflow is possible.",
+      "timing": "10υ"
+    },
+    {
+      "name": "DIV",
+      "opcodes": [
+        "0x1C",
+        "0x1D"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "divide",
+      "effect": "s($X) ← ⌊s($Y) / s($Z)⌋, s(rR) ← s($Y) mod s($Z)",
+      "description": "Signed division with floor rounding: the quotient goes to $X and the remainder (same sign as the divisor) to rR. If the divisor is zero, $X ← 0, rR ← $Y and an integer divide check (D) occurs; dividing −2^63 by −1 raises integer overflow (V).",
+      "timing": "60υ"
+    },
+    {
+      "name": "DIVU",
+      "opcodes": [
+        "0x1E",
+        "0x1F"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "divide unsigned",
+      "effect": "u($X) ← ⌊u(rD $Y) / u($Z)⌋, u(rR) ← u(rD $Y) mod u($Z)",
+      "description": "Divides the 128-bit unsigned dividend formed by rD (high half) and $Y (low half) by $Z (or Z); the quotient goes to $X, the remainder to rR. If rD ≥ $Z (including $Z = 0), then $X ← rD and rR ← $Y; no exception occurs.",
+      "timing": "60υ"
+    },
+    {
+      "name": "ADD",
+      "opcodes": [
+        "0x20",
+        "0x21"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "add",
+      "effect": "s($X) ← s($Y) + s($Z)",
+      "description": "Adds the signed 64-bit integers $Y and $Z (or the byte Z). Integer overflow (V) occurs if the sum does not fit in a signed octabyte.",
+      "timing": "υ"
+    },
+    {
+      "name": "ADDU",
+      "opcodes": [
+        "0x22",
+        "0x23"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "add unsigned",
+      "effect": "u($X) ← (u($Y) + u($Z)) mod 2^64",
+      "description": "Adds $Y and $Z (or Z) as unsigned integers modulo 2^64. Never overflows; commonly used for address arithmetic (MMIXAL LDA is a synonym).",
+      "timing": "υ"
+    },
+    {
+      "name": "SUB",
+      "opcodes": [
+        "0x24",
+        "0x25"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "subtract",
+      "effect": "s($X) ← s($Y) − s($Z)",
+      "description": "Subtracts $Z (or Z) from $Y as signed 64-bit integers. Integer overflow (V) occurs if the difference does not fit in a signed octabyte.",
+      "timing": "υ"
+    },
+    {
+      "name": "SUBU",
+      "opcodes": [
+        "0x26",
+        "0x27"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "subtract unsigned",
+      "effect": "u($X) ← (u($Y) − u($Z)) mod 2^64",
+      "description": "Subtracts $Z (or Z) from $Y as unsigned integers modulo 2^64. Never overflows.",
+      "timing": "υ"
+    },
+    {
+      "name": "2ADDU",
+      "opcodes": [
+        "0x28",
+        "0x29"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "times 2 and add unsigned",
+      "effect": "u($X) ← (u($Y) × 2 + u($Z)) mod 2^64",
+      "description": "Multiplies $Y by 2 and adds $Z (or Z), modulo 2^64. Useful for scaled indexing and fast multiplication by small constants; never overflows.",
+      "timing": "υ"
+    },
+    {
+      "name": "4ADDU",
+      "opcodes": [
+        "0x2A",
+        "0x2B"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "times 4 and add unsigned",
+      "effect": "u($X) ← (u($Y) × 4 + u($Z)) mod 2^64",
+      "description": "Multiplies $Y by 4 and adds $Z (or Z), modulo 2^64. Useful for scaled indexing and fast multiplication by small constants; never overflows.",
+      "timing": "υ"
+    },
+    {
+      "name": "8ADDU",
+      "opcodes": [
+        "0x2C",
+        "0x2D"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "times 8 and add unsigned",
+      "effect": "u($X) ← (u($Y) × 8 + u($Z)) mod 2^64",
+      "description": "Multiplies $Y by 8 and adds $Z (or Z), modulo 2^64. Useful for scaled indexing and fast multiplication by small constants; never overflows.",
+      "timing": "υ"
+    },
+    {
+      "name": "16ADDU",
+      "opcodes": [
+        "0x2E",
+        "0x2F"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "times 16 and add unsigned",
+      "effect": "u($X) ← (u($Y) × 16 + u($Z)) mod 2^64",
+      "description": "Multiplies $Y by 16 and adds $Z (or Z), modulo 2^64. Useful for scaled indexing and fast multiplication by small constants; never overflows.",
+      "timing": "υ"
+    },
+    {
+      "name": "CMP",
+      "opcodes": [
+        "0x30",
+        "0x31"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "compare",
+      "effect": "s($X) ← [s($Y) > s($Z)] − [s($Y) < s($Z)]",
+      "description": "Sets $X to −1, 0 or 1 according as the signed integer $Y is less than, equal to, or greater than $Z (or Z).",
+      "timing": "υ"
+    },
+    {
+      "name": "CMPU",
+      "opcodes": [
+        "0x32",
+        "0x33"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "compare unsigned",
+      "effect": "s($X) ← [u($Y) > u($Z)] − [u($Y) < u($Z)]",
+      "description": "Sets $X to −1, 0 or 1 according as the unsigned integer $Y is less than, equal to, or greater than $Z (or Z).",
+      "timing": "υ"
+    },
+    {
+      "name": "NEG",
+      "opcodes": [
+        "0x34",
+        "0x35"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,Y,$Z|Z",
+      "summary": "negate",
+      "effect": "s($X) ← Y − s($Z)",
+      "description": "Sets $X to the unsigned constant Y (default 0) minus the signed integer $Z (or Z). Integer overflow (V) occurs if the result does not fit, e.g. NEG $X,0,$Z with $Z = −2^63.",
+      "timing": "υ"
+    },
+    {
+      "name": "NEGU",
+      "opcodes": [
+        "0x36",
+        "0x37"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,Y,$Z|Z",
+      "summary": "negate unsigned",
+      "effect": "u($X) ← (Y − u($Z)) mod 2^64",
+      "description": "Sets $X to the constant Y (default 0) minus $Z (or Z), modulo 2^64. Never overflows.",
+      "timing": "υ"
+    },
+    {
+      "name": "SL",
+      "opcodes": [
+        "0x38",
+        "0x39"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "shift left",
+      "effect": "s($X) ← s($Y) × 2^u($Z)",
+      "description": "Shifts $Y left by $Z (or Z) bit positions, filling with zeros. Integer overflow (V) occurs if the result differs from $Y × 2^$Z as a signed number; shift amounts ≥ 64 give 0.",
+      "timing": "υ"
+    },
+    {
+      "name": "SLU",
+      "opcodes": [
+        "0x3A",
+        "0x3B"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "shift left unsigned",
+      "effect": "u($X) ← (u($Y) × 2^u($Z)) mod 2^64",
+      "description": "Shifts $Y left by $Z (or Z) bit positions, filling with zeros; bits shifted out are lost and no overflow is reported. Shift amounts ≥ 64 give 0.",
+      "timing": "υ"
+    },
+    {
+      "name": "SR",
+      "opcodes": [
+        "0x3C",
+        "0x3D"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "shift right",
+      "effect": "s($X) ← ⌊s($Y) / 2^u($Z)⌋",
+      "description": "Arithmetic right shift of $Y by $Z (or Z) bit positions, propagating the sign bit (i.e. floor division by a power of 2). Shift amounts ≥ 64 give 0 or −1.",
+      "timing": "υ"
+    },
+    {
+      "name": "SRU",
+      "opcodes": [
+        "0x3E",
+        "0x3F"
+      ],
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "shift right unsigned",
+      "effect": "u($X) ← ⌊u($Y) / 2^u($Z)⌋",
+      "description": "Logical right shift of $Y by $Z (or Z) bit positions, filling with zeros. Shift amounts ≥ 64 give 0.",
+      "timing": "υ"
+    },
+    {
+      "name": "BN",
+      "opcodes": [
+        "0x40",
+        "0x41"
+      ],
+      "category": "branch",
+      "operands": "$X,RA",
+      "summary": "branch if negative",
+      "effect": "if s($X) < 0, set @ ← RA",
+      "description": "Jumps to the relative address RA if $X is negative; otherwise continues with the next instruction. The target is encoded as a signed 16-bit tetra offset (opcode #40 forward, #41 backward). Not-taken is predicted; π = 2υ if the branch is taken, 0 otherwise.",
+      "timing": "υ+π"
+    },
+    {
+      "name": "BZ",
+      "opcodes": [
+        "0x42",
+        "0x43"
+      ],
+      "category": "branch",
+      "operands": "$X,RA",
+      "summary": "branch if zero",
+      "effect": "if $X = 0, set @ ← RA",
+      "description": "Jumps to the relative address RA if $X is zero; otherwise continues with the next instruction. The target is encoded as a signed 16-bit tetra offset (opcode #42 forward, #43 backward). Not-taken is predicted; π = 2υ if the branch is taken, 0 otherwise.",
+      "timing": "υ+π"
+    },
+    {
+      "name": "BP",
+      "opcodes": [
+        "0x44",
+        "0x45"
+      ],
+      "category": "branch",
+      "operands": "$X,RA",
+      "summary": "branch if positive",
+      "effect": "if s($X) > 0, set @ ← RA",
+      "description": "Jumps to the relative address RA if $X is positive; otherwise continues with the next instruction. The target is encoded as a signed 16-bit tetra offset (opcode #44 forward, #45 backward). Not-taken is predicted; π = 2υ if the branch is taken, 0 otherwise.",
+      "timing": "υ+π"
+    },
+    {
+      "name": "BOD",
+      "opcodes": [
+        "0x46",
+        "0x47"
+      ],
+      "category": "branch",
+      "operands": "$X,RA",
+      "summary": "branch if odd",
+      "effect": "if s($X) mod 2 = 1, set @ ← RA",
+      "description": "Jumps to the relative address RA if $X is odd; otherwise continues with the next instruction. The target is encoded as a signed 16-bit tetra offset (opcode #46 forward, #47 backward). Not-taken is predicted; π = 2υ if the branch is taken, 0 otherwise.",
+      "timing": "υ+π"
+    },
+    {
+      "name": "BNN",
+      "opcodes": [
+        "0x48",
+        "0x49"
+      ],
+      "category": "branch",
+      "operands": "$X,RA",
+      "summary": "branch if nonnegative",
+      "effect": "if s($X) ≥ 0, set @ ← RA",
+      "description": "Jumps to the relative address RA if $X is nonnegative; otherwise continues with the next instruction. The target is encoded as a signed 16-bit tetra offset (opcode #48 forward, #49 backward). Not-taken is predicted; π = 2υ if the branch is taken, 0 otherwise.",
+      "timing": "υ+π"
+    },
+    {
+      "name": "BNZ",
+      "opcodes": [
+        "0x4A",
+        "0x4B"
+      ],
+      "category": "branch",
+      "operands": "$X,RA",
+      "summary": "branch if nonzero",
+      "effect": "if $X ≠ 0, set @ ← RA",
+      "description": "Jumps to the relative address RA if $X is nonzero; otherwise continues with the next instruction. The target is encoded as a signed 16-bit tetra offset (opcode #4A forward, #4B backward). Not-taken is predicted; π = 2υ if the branch is taken, 0 otherwise.",
+      "timing": "υ+π"
+    },
+    {
+      "name": "BNP",
+      "opcodes": [
+        "0x4C",
+        "0x4D"
+      ],
+      "category": "branch",
+      "operands": "$X,RA",
+      "summary": "branch if nonpositive",
+      "effect": "if s($X) ≤ 0, set @ ← RA",
+      "description": "Jumps to the relative address RA if $X is nonpositive; otherwise continues with the next instruction. The target is encoded as a signed 16-bit tetra offset (opcode #4C forward, #4D backward). Not-taken is predicted; π = 2υ if the branch is taken, 0 otherwise.",
+      "timing": "υ+π"
+    },
+    {
+      "name": "BEV",
+      "opcodes": [
+        "0x4E",
+        "0x4F"
+      ],
+      "category": "branch",
+      "operands": "$X,RA",
+      "summary": "branch if even",
+      "effect": "if s($X) mod 2 = 0, set @ ← RA",
+      "description": "Jumps to the relative address RA if $X is even; otherwise continues with the next instruction. The target is encoded as a signed 16-bit tetra offset (opcode #4E forward, #4F backward). Not-taken is predicted; π = 2υ if the branch is taken, 0 otherwise.",
+      "timing": "υ+π"
+    },
+    {
+      "name": "PBN",
+      "opcodes": [
+        "0x50",
+        "0x51"
+      ],
+      "category": "branch",
+      "operands": "$X,RA",
+      "summary": "probable branch if negative",
+      "effect": "if s($X) < 0, set @ ← RA",
+      "description": "Same as BN (jump to RA if $X is negative) but tells the hardware the branch is likely to be taken. π = 2υ if the branch is taken (so a taken PB costs υ, a not-taken one 3υ).",
+      "timing": "3υ−π"
+    },
+    {
+      "name": "PBZ",
+      "opcodes": [
+        "0x52",
+        "0x53"
+      ],
+      "category": "branch",
+      "operands": "$X,RA",
+      "summary": "probable branch if zero",
+      "effect": "if $X = 0, set @ ← RA",
+      "description": "Same as BZ (jump to RA if $X is zero) but tells the hardware the branch is likely to be taken. π = 2υ if the branch is taken (so a taken PB costs υ, a not-taken one 3υ).",
+      "timing": "3υ−π"
+    },
+    {
+      "name": "PBP",
+      "opcodes": [
+        "0x54",
+        "0x55"
+      ],
+      "category": "branch",
+      "operands": "$X,RA",
+      "summary": "probable branch if positive",
+      "effect": "if s($X) > 0, set @ ← RA",
+      "description": "Same as BP (jump to RA if $X is positive) but tells the hardware the branch is likely to be taken. π = 2υ if the branch is taken (so a taken PB costs υ, a not-taken one 3υ).",
+      "timing": "3υ−π"
+    },
+    {
+      "name": "PBOD",
+      "opcodes": [
+        "0x56",
+        "0x57"
+      ],
+      "category": "branch",
+      "operands": "$X,RA",
+      "summary": "probable branch if odd",
+      "effect": "if s($X) mod 2 = 1, set @ ← RA",
+      "description": "Same as BOD (jump to RA if $X is odd) but tells the hardware the branch is likely to be taken. π = 2υ if the branch is taken (so a taken PB costs υ, a not-taken one 3υ).",
+      "timing": "3υ−π"
+    },
+    {
+      "name": "PBNN",
+      "opcodes": [
+        "0x58",
+        "0x59"
+      ],
+      "category": "branch",
+      "operands": "$X,RA",
+      "summary": "probable branch if nonnegative",
+      "effect": "if s($X) ≥ 0, set @ ← RA",
+      "description": "Same as BNN (jump to RA if $X is nonnegative) but tells the hardware the branch is likely to be taken. π = 2υ if the branch is taken (so a taken PB costs υ, a not-taken one 3υ).",
+      "timing": "3υ−π"
+    },
+    {
+      "name": "PBNZ",
+      "opcodes": [
+        "0x5A",
+        "0x5B"
+      ],
+      "category": "branch",
+      "operands": "$X,RA",
+      "summary": "probable branch if nonzero",
+      "effect": "if $X ≠ 0, set @ ← RA",
+      "description": "Same as BNZ (jump to RA if $X is nonzero) but tells the hardware the branch is likely to be taken. π = 2υ if the branch is taken (so a taken PB costs υ, a not-taken one 3υ).",
+      "timing": "3υ−π"
+    },
+    {
+      "name": "PBNP",
+      "opcodes": [
+        "0x5C",
+        "0x5D"
+      ],
+      "category": "branch",
+      "operands": "$X,RA",
+      "summary": "probable branch if nonpositive",
+      "effect": "if s($X) ≤ 0, set @ ← RA",
+      "description": "Same as BNP (jump to RA if $X is nonpositive) but tells the hardware the branch is likely to be taken. π = 2υ if the branch is taken (so a taken PB costs υ, a not-taken one 3υ).",
+      "timing": "3υ−π"
+    },
+    {
+      "name": "PBEV",
+      "opcodes": [
+        "0x5E",
+        "0x5F"
+      ],
+      "category": "branch",
+      "operands": "$X,RA",
+      "summary": "probable branch if even",
+      "effect": "if s($X) mod 2 = 0, set @ ← RA",
+      "description": "Same as BEV (jump to RA if $X is even) but tells the hardware the branch is likely to be taken. π = 2υ if the branch is taken (so a taken PB costs υ, a not-taken one 3υ).",
+      "timing": "3υ−π"
+    },
+    {
+      "name": "CSN",
+      "opcodes": [
+        "0x60",
+        "0x61"
+      ],
+      "category": "conditional",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "conditional set if negative",
+      "effect": "if s($Y) < 0, set $X ← $Z",
+      "description": "Sets $X to $Z (or Z) if $Y is negative; otherwise $X is left unchanged.",
+      "timing": "υ"
+    },
+    {
+      "name": "CSZ",
+      "opcodes": [
+        "0x62",
+        "0x63"
+      ],
+      "category": "conditional",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "conditional set if zero",
+      "effect": "if $Y = 0, set $X ← $Z",
+      "description": "Sets $X to $Z (or Z) if $Y is zero; otherwise $X is left unchanged.",
+      "timing": "υ"
+    },
+    {
+      "name": "CSP",
+      "opcodes": [
+        "0x64",
+        "0x65"
+      ],
+      "category": "conditional",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "conditional set if positive",
+      "effect": "if s($Y) > 0, set $X ← $Z",
+      "description": "Sets $X to $Z (or Z) if $Y is positive; otherwise $X is left unchanged.",
+      "timing": "υ"
+    },
+    {
+      "name": "CSOD",
+      "opcodes": [
+        "0x66",
+        "0x67"
+      ],
+      "category": "conditional",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "conditional set if odd",
+      "effect": "if s($Y) mod 2 = 1, set $X ← $Z",
+      "description": "Sets $X to $Z (or Z) if $Y is odd; otherwise $X is left unchanged.",
+      "timing": "υ"
+    },
+    {
+      "name": "CSNN",
+      "opcodes": [
+        "0x68",
+        "0x69"
+      ],
+      "category": "conditional",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "conditional set if nonnegative",
+      "effect": "if s($Y) ≥ 0, set $X ← $Z",
+      "description": "Sets $X to $Z (or Z) if $Y is nonnegative; otherwise $X is left unchanged.",
+      "timing": "υ"
+    },
+    {
+      "name": "CSNZ",
+      "opcodes": [
+        "0x6A",
+        "0x6B"
+      ],
+      "category": "conditional",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "conditional set if nonzero",
+      "effect": "if $Y ≠ 0, set $X ← $Z",
+      "description": "Sets $X to $Z (or Z) if $Y is nonzero; otherwise $X is left unchanged.",
+      "timing": "υ"
+    },
+    {
+      "name": "CSNP",
+      "opcodes": [
+        "0x6C",
+        "0x6D"
+      ],
+      "category": "conditional",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "conditional set if nonpositive",
+      "effect": "if s($Y) ≤ 0, set $X ← $Z",
+      "description": "Sets $X to $Z (or Z) if $Y is nonpositive; otherwise $X is left unchanged.",
+      "timing": "υ"
+    },
+    {
+      "name": "CSEV",
+      "opcodes": [
+        "0x6E",
+        "0x6F"
+      ],
+      "category": "conditional",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "conditional set if even",
+      "effect": "if s($Y) mod 2 = 0, set $X ← $Z",
+      "description": "Sets $X to $Z (or Z) if $Y is even; otherwise $X is left unchanged.",
+      "timing": "υ"
+    },
+    {
+      "name": "ZSN",
+      "opcodes": [
+        "0x70",
+        "0x71"
+      ],
+      "category": "conditional",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "zero or set if negative",
+      "effect": "$X ← s($Y) < 0 ? $Z : 0",
+      "description": "Sets $X to $Z (or Z) if $Y is negative; otherwise sets $X to zero.",
+      "timing": "υ"
+    },
+    {
+      "name": "ZSZ",
+      "opcodes": [
+        "0x72",
+        "0x73"
+      ],
+      "category": "conditional",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "zero or set if zero",
+      "effect": "$X ← $Y = 0 ? $Z : 0",
+      "description": "Sets $X to $Z (or Z) if $Y is zero; otherwise sets $X to zero.",
+      "timing": "υ"
+    },
+    {
+      "name": "ZSP",
+      "opcodes": [
+        "0x74",
+        "0x75"
+      ],
+      "category": "conditional",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "zero or set if positive",
+      "effect": "$X ← s($Y) > 0 ? $Z : 0",
+      "description": "Sets $X to $Z (or Z) if $Y is positive; otherwise sets $X to zero.",
+      "timing": "υ"
+    },
+    {
+      "name": "ZSOD",
+      "opcodes": [
+        "0x76",
+        "0x77"
+      ],
+      "category": "conditional",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "zero or set if odd",
+      "effect": "$X ← s($Y) mod 2 = 1 ? $Z : 0",
+      "description": "Sets $X to $Z (or Z) if $Y is odd; otherwise sets $X to zero.",
+      "timing": "υ"
+    },
+    {
+      "name": "ZSNN",
+      "opcodes": [
+        "0x78",
+        "0x79"
+      ],
+      "category": "conditional",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "zero or set if nonnegative",
+      "effect": "$X ← s($Y) ≥ 0 ? $Z : 0",
+      "description": "Sets $X to $Z (or Z) if $Y is nonnegative; otherwise sets $X to zero.",
+      "timing": "υ"
+    },
+    {
+      "name": "ZSNZ",
+      "opcodes": [
+        "0x7A",
+        "0x7B"
+      ],
+      "category": "conditional",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "zero or set if nonzero",
+      "effect": "$X ← $Y ≠ 0 ? $Z : 0",
+      "description": "Sets $X to $Z (or Z) if $Y is nonzero; otherwise sets $X to zero.",
+      "timing": "υ"
+    },
+    {
+      "name": "ZSNP",
+      "opcodes": [
+        "0x7C",
+        "0x7D"
+      ],
+      "category": "conditional",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "zero or set if nonpositive",
+      "effect": "$X ← s($Y) ≤ 0 ? $Z : 0",
+      "description": "Sets $X to $Z (or Z) if $Y is nonpositive; otherwise sets $X to zero.",
+      "timing": "υ"
+    },
+    {
+      "name": "ZSEV",
+      "opcodes": [
+        "0x7E",
+        "0x7F"
+      ],
+      "category": "conditional",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "zero or set if even",
+      "effect": "$X ← s($Y) mod 2 = 0 ? $Z : 0",
+      "description": "Sets $X to $Z (or Z) if $Y is even; otherwise sets $X to zero.",
+      "timing": "υ"
+    },
+    {
+      "name": "LDB",
+      "opcodes": [
+        "0x80",
+        "0x81"
+      ],
+      "category": "load",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "load byte",
+      "effect": "s($X) ← s(M1[A]), A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Loads the byte at address A = $Y + $Z (or $Y + Z) into $X, sign-extended to 64 bits.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "LDBU",
+      "opcodes": [
+        "0x82",
+        "0x83"
+      ],
+      "category": "load",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "load byte unsigned",
+      "effect": "u($X) ← u(M1[A]), A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Loads the byte at address A = $Y + $Z (or $Y + Z) into $X, zero-extended to 64 bits.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "LDW",
+      "opcodes": [
+        "0x84",
+        "0x85"
+      ],
+      "category": "load",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "load wyde",
+      "effect": "s($X) ← s(M2[A]), A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Loads the wyde at address A = $Y + $Z (or $Y + Z) into $X, sign-extended to 64 bits. The address is rounded down to a multiple of 2.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "LDWU",
+      "opcodes": [
+        "0x86",
+        "0x87"
+      ],
+      "category": "load",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "load wyde unsigned",
+      "effect": "u($X) ← u(M2[A]), A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Loads the wyde at address A = $Y + $Z (or $Y + Z) into $X, zero-extended to 64 bits. The address is rounded down to a multiple of 2.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "LDT",
+      "opcodes": [
+        "0x88",
+        "0x89"
+      ],
+      "category": "load",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "load tetra",
+      "effect": "s($X) ← s(M4[A]), A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Loads the tetra at address A = $Y + $Z (or $Y + Z) into $X, sign-extended to 64 bits. The address is rounded down to a multiple of 4.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "LDTU",
+      "opcodes": [
+        "0x8A",
+        "0x8B"
+      ],
+      "category": "load",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "load tetra unsigned",
+      "effect": "u($X) ← u(M4[A]), A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Loads the tetra at address A = $Y + $Z (or $Y + Z) into $X, zero-extended to 64 bits. The address is rounded down to a multiple of 4.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "LDO",
+      "opcodes": [
+        "0x8C",
+        "0x8D"
+      ],
+      "category": "load",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "load octa",
+      "effect": "s($X) ← s(M8[A]), A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Loads the octabyte at address A = $Y + $Z (or $Y + Z) into $X. The address is rounded down to a multiple of 8.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "LDOU",
+      "opcodes": [
+        "0x8E",
+        "0x8F"
+      ],
+      "category": "load",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "load octa unsigned",
+      "effect": "u($X) ← u(M8[A]), A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Loads the octabyte at address A = $Y + $Z (or $Y + Z) into $X; identical in effect to LDO. The address is rounded down to a multiple of 8.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "LDSF",
+      "opcodes": [
+        "0x90",
+        "0x91"
+      ],
+      "category": "load",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "load short float",
+      "effect": "f($X) ← f(M4[A]), A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Loads the 32-bit IEEE single-precision number at address A (rounded down to a multiple of 4) and converts it exactly to double precision in $X.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "LDHT",
+      "opcodes": [
+        "0x92",
+        "0x93"
+      ],
+      "category": "load",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "load high tetra",
+      "effect": "u($X) ← u(M4[A]) × 2^32, A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Loads the tetrabyte at address A (rounded down to a multiple of 4) into the high half of $X and sets the low half to zero.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "CSWAP",
+      "opcodes": [
+        "0x94",
+        "0x95"
+      ],
+      "category": "load",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "compare and swap octabytes",
+      "effect": "if u(M8[A]) = u(rP), set M8[A] ← $X and $X ← 1; otherwise set rP ← M8[A] and $X ← 0. A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Atomic compare-and-swap for synchronization: if the octabyte at A equals rP it is replaced by $X and $X becomes 1; otherwise the memory value is loaded into rP and $X becomes 0.",
+      "timing": "2μ+2υ"
+    },
+    {
+      "name": "LDUNC",
+      "opcodes": [
+        "0x96",
+        "0x97"
+      ],
+      "category": "load",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "load octa uncached",
+      "effect": "s($X) ← s(M8[A]), A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Same as LDO, but hints that the data is unlikely to be needed again soon, so it need not be kept in the cache.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "LDVTS",
+      "opcodes": [
+        "0x98",
+        "0x99"
+      ],
+      "category": "load",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "load virtual translation status",
+      "effect": "u($X) ← virtual translation status of A, A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Privileged: interrogates (and may update) the translation caches for the virtual address/key A, setting $X to the protection bits if A is in the cache, else 0. Used by operating systems.",
+      "timing": "υ"
+    },
+    {
+      "name": "PRELD",
+      "opcodes": [
+        "0x9A",
+        "0x9B"
+      ],
+      "category": "load",
+      "operands": "X,$Y,$Z|Z",
+      "summary": "preload data",
+      "effect": "prefetch M[A] … M[A+X], A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Hint that bytes M[A] through M[A+X] will probably be loaded soon, so they may be brought into the data cache. Has no effect on registers or memory.",
+      "timing": "υ"
+    },
+    {
+      "name": "PREGO",
+      "opcodes": [
+        "0x9C",
+        "0x9D"
+      ],
+      "category": "load",
+      "operands": "X,$Y,$Z|Z",
+      "summary": "prefetch to go",
+      "effect": "prefetch instructions M[A] … M[A+X], A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Hint that instructions at addresses A through A+X will probably be executed soon, so they may be brought into the instruction cache.",
+      "timing": "υ"
+    },
+    {
+      "name": "GO",
+      "opcodes": [
+        "0x9E",
+        "0x9F"
+      ],
+      "category": "jump",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "go to location",
+      "effect": "u($X) ← @ + 4, @ ← A, A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Sets $X to the address of the following instruction and jumps to the absolute address A = $Y + $Z (or $Y + Z); the low two bits of A are ignored. Typically used for subroutine calls and returns (GO $X,$X,0).",
+      "timing": "3υ"
+    },
+    {
+      "name": "STB",
+      "opcodes": [
+        "0xA0",
+        "0xA1"
+      ],
+      "category": "store",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "store byte",
+      "effect": "s(M1[A]) ← s($X), A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Stores the low 8 bits of $X as a byte at address A = $Y + $Z (or $Y + Z). Integer overflow (V) occurs if $X does not fit in a signed byte.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "STBU",
+      "opcodes": [
+        "0xA2",
+        "0xA3"
+      ],
+      "category": "store",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "store byte unsigned",
+      "effect": "u(M1[A]) ← u($X) mod 2^8, A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Stores the low 8 bits of $X as a byte at address A = $Y + $Z (or $Y + Z), without overflow checking.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "STW",
+      "opcodes": [
+        "0xA4",
+        "0xA5"
+      ],
+      "category": "store",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "store wyde",
+      "effect": "s(M2[A]) ← s($X), A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Stores the low 16 bits of $X as a wyde at address A = $Y + $Z (or $Y + Z). Integer overflow (V) occurs if $X does not fit in a signed wyde. The address is rounded down to a multiple of 2.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "STWU",
+      "opcodes": [
+        "0xA6",
+        "0xA7"
+      ],
+      "category": "store",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "store wyde unsigned",
+      "effect": "u(M2[A]) ← u($X) mod 2^16, A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Stores the low 16 bits of $X as a wyde at address A = $Y + $Z (or $Y + Z), without overflow checking. The address is rounded down to a multiple of 2.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "STT",
+      "opcodes": [
+        "0xA8",
+        "0xA9"
+      ],
+      "category": "store",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "store tetra",
+      "effect": "s(M4[A]) ← s($X), A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Stores the low 32 bits of $X as a tetra at address A = $Y + $Z (or $Y + Z). Integer overflow (V) occurs if $X does not fit in a signed tetra. The address is rounded down to a multiple of 4.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "STTU",
+      "opcodes": [
+        "0xAA",
+        "0xAB"
+      ],
+      "category": "store",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "store tetra unsigned",
+      "effect": "u(M4[A]) ← u($X) mod 2^32, A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Stores the low 32 bits of $X as a tetra at address A = $Y + $Z (or $Y + Z), without overflow checking. The address is rounded down to a multiple of 4.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "STO",
+      "opcodes": [
+        "0xAC",
+        "0xAD"
+      ],
+      "category": "store",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "store octa",
+      "effect": "s(M8[A]) ← s($X), A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Stores the octabyte $X at address A = $Y + $Z (or $Y + Z). The address is rounded down to a multiple of 8.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "STOU",
+      "opcodes": [
+        "0xAE",
+        "0xAF"
+      ],
+      "category": "store",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "store octa unsigned",
+      "effect": "u(M8[A]) ← u($X), A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Stores the octabyte $X at address A; identical in effect to STO. The address is rounded down to a multiple of 8.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "STSF",
+      "opcodes": [
+        "0xB0",
+        "0xB1"
+      ],
+      "category": "store",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "store short float",
+      "effect": "f(M4[A]) ← f($X), A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Rounds the double-precision number in $X to single precision (using rA rounding mode) and stores it as a tetrabyte at A (rounded down to a multiple of 4). Overflow, underflow, inexact or invalid exceptions may occur.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "STHT",
+      "opcodes": [
+        "0xB2",
+        "0xB3"
+      ],
+      "category": "store",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "store high tetra",
+      "effect": "u(M4[A]) ← ⌊u($X) / 2^32⌋, A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Stores the high half (upper 32 bits) of $X as a tetrabyte at address A (rounded down to a multiple of 4).",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "STCO",
+      "opcodes": [
+        "0xB4",
+        "0xB5"
+      ],
+      "category": "store",
+      "operands": "X,$Y,$Z|Z",
+      "summary": "store constant octabyte",
+      "effect": "u(M8[A]) ← X, A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Stores the unsigned constant X (0–255) as an octabyte at address A (rounded down to a multiple of 8).",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "STUNC",
+      "opcodes": [
+        "0xB6",
+        "0xB7"
+      ],
+      "category": "store",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "store octa uncached",
+      "effect": "s(M8[A]) ← s($X), A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Same as STO, but hints that the data is unlikely to be read again soon, so it need not be kept in the cache.",
+      "timing": "μ+υ"
+    },
+    {
+      "name": "SYNCD",
+      "opcodes": [
+        "0xB8",
+        "0xB9"
+      ],
+      "category": "system",
+      "operands": "X,$Y,$Z|Z",
+      "summary": "synchronize data",
+      "effect": "write back cached data for M[A] … M[A+X] to memory, A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Makes sure that bytes M[A] through M[A+X] are written from the data cache to main memory (in privileged mode they are also removed from the cache). Used e.g. before executing freshly generated code.",
+      "timing": "υ"
+    },
+    {
+      "name": "PREST",
+      "opcodes": [
+        "0xBA",
+        "0xBB"
+      ],
+      "category": "store",
+      "operands": "X,$Y,$Z|Z",
+      "summary": "prestore data",
+      "effect": "announce that M[A] … M[A+X] will be completely overwritten, A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Hint that all bytes M[A] through M[A+X] will be stored before they are next loaded, so the cache need not fetch their old contents from memory.",
+      "timing": "υ"
+    },
+    {
+      "name": "SYNCID",
+      "opcodes": [
+        "0xBC",
+        "0xBD"
+      ],
+      "category": "system",
+      "operands": "X,$Y,$Z|Z",
+      "summary": "synchronize instructions and data",
+      "effect": "make M[A] … M[A+X] consistent between data and instruction caches, A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Makes sure that bytes M[A] through M[A+X] are consistent between the data cache, instruction cache and memory, so that newly written instructions there can be executed correctly.",
+      "timing": "υ"
+    },
+    {
+      "name": "PUSHGO",
+      "opcodes": [
+        "0xBE",
+        "0xBF"
+      ],
+      "category": "jump",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "push registers and go",
+      "effect": "push(X) and set rJ ← @ + 4, @ ← A, A = (u($Y) + u($Z)) mod 2^64",
+      "description": "Subroutine call to the absolute address A = $Y + $Z (or $Y + Z): local registers $0…$(X−1) are pushed onto the register stack (renaming $X+1… as $0…), rJ is set to the return address, and control goes to A. Return with POP.",
+      "timing": "3υ"
+    },
+    {
+      "name": "OR",
+      "opcodes": [
+        "0xC0",
+        "0xC1"
+      ],
+      "category": "bitwise",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "bitwise or",
+      "effect": "v($X) ← v($Y) ∨ v($Z)",
+      "description": "Sets each bit of $X to 1 if the corresponding bit of $Y or $Z (or Z) is 1. OR $X,$Y,0 copies $Y (MMIXAL SET).",
+      "timing": "υ"
+    },
+    {
+      "name": "ORN",
+      "opcodes": [
+        "0xC2",
+        "0xC3"
+      ],
+      "category": "bitwise",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "bitwise or-not",
+      "effect": "v($X) ← v($Y) ∨ v̄($Z)",
+      "description": "Bitwise OR of $Y with the complement of $Z (or Z).",
+      "timing": "υ"
+    },
+    {
+      "name": "NOR",
+      "opcodes": [
+        "0xC4",
+        "0xC5"
+      ],
+      "category": "bitwise",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "bitwise not-or",
+      "effect": "v̄($X) ← v($Y) ∨ v($Z)",
+      "description": "Bitwise complement of ($Y OR $Z). NOR $X,$Y,0 gives the one's complement of $Y.",
+      "timing": "υ"
+    },
+    {
+      "name": "XOR",
+      "opcodes": [
+        "0xC6",
+        "0xC7"
+      ],
+      "category": "bitwise",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "bitwise exclusive-or",
+      "effect": "v($X) ← v($Y) ⊕ v($Z)",
+      "description": "Sets each bit of $X to 1 if exactly one of the corresponding bits of $Y and $Z (or Z) is 1.",
+      "timing": "υ"
+    },
+    {
+      "name": "AND",
+      "opcodes": [
+        "0xC8",
+        "0xC9"
+      ],
+      "category": "bitwise",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "bitwise and",
+      "effect": "v($X) ← v($Y) ∧ v($Z)",
+      "description": "Sets each bit of $X to 1 if the corresponding bits of $Y and $Z (or Z) are both 1.",
+      "timing": "υ"
+    },
+    {
+      "name": "ANDN",
+      "opcodes": [
+        "0xCA",
+        "0xCB"
+      ],
+      "category": "bitwise",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "bitwise and-not",
+      "effect": "v($X) ← v($Y) ∧ v̄($Z)",
+      "description": "Bitwise AND of $Y with the complement of $Z (or Z); clears in $Y the bits that are set in $Z.",
+      "timing": "υ"
+    },
+    {
+      "name": "NAND",
+      "opcodes": [
+        "0xCC",
+        "0xCD"
+      ],
+      "category": "bitwise",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "bitwise not-and",
+      "effect": "v̄($X) ← v($Y) ∧ v($Z)",
+      "description": "Bitwise complement of ($Y AND $Z).",
+      "timing": "υ"
+    },
+    {
+      "name": "NXOR",
+      "opcodes": [
+        "0xCE",
+        "0xCF"
+      ],
+      "category": "bitwise",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "bitwise not-exclusive-or",
+      "effect": "v̄($X) ← v($Y) ⊕ v($Z)",
+      "description": "Bitwise complement of ($Y XOR $Z); each bit is 1 where $Y and $Z agree.",
+      "timing": "υ"
+    },
+    {
+      "name": "BDIF",
+      "opcodes": [
+        "0xD0",
+        "0xD1"
+      ],
+      "category": "bitwise",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "byte difference",
+      "effect": "b($X) ← b($Y) ∸ b($Z)",
+      "description": "Saturating subtraction performed separately on each of the 8 unsigned bytes: each byte of $X becomes byte($Y) − byte($Z) if that is positive, otherwise 0.",
+      "timing": "υ"
+    },
+    {
+      "name": "WDIF",
+      "opcodes": [
+        "0xD2",
+        "0xD3"
+      ],
+      "category": "bitwise",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "wyde difference",
+      "effect": "w($X) ← w($Y) ∸ w($Z)",
+      "description": "Saturating subtraction performed separately on each of the 4 unsigned wydes: each wyde of $X becomes wyde($Y) − wyde($Z) if that is positive, otherwise 0.",
+      "timing": "υ"
+    },
+    {
+      "name": "TDIF",
+      "opcodes": [
+        "0xD4",
+        "0xD5"
+      ],
+      "category": "bitwise",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "tetra difference",
+      "effect": "t($X) ← t($Y) ∸ t($Z)",
+      "description": "Saturating subtraction performed separately on each of the 2 unsigned tetras: each tetra of $X becomes tetra($Y) − tetra($Z) if that is positive, otherwise 0.",
+      "timing": "υ"
+    },
+    {
+      "name": "ODIF",
+      "opcodes": [
+        "0xD6",
+        "0xD7"
+      ],
+      "category": "bitwise",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "octa difference",
+      "effect": "u($X) ← u($Y) ∸ u($Z)",
+      "description": "Saturating subtraction of unsigned octabytes: $X ← $Y − $Z if $Y > $Z, otherwise 0.",
+      "timing": "υ"
+    },
+    {
+      "name": "MUX",
+      "opcodes": [
+        "0xD8",
+        "0xD9"
+      ],
+      "category": "bitwise",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "bitwise multiplex",
+      "effect": "v($X) ← (v($Y) ∧ v(rM)) ∨ (v($Z) ∧ v̄(rM))",
+      "description": "Merges $Y and $Z (or Z) under control of the mask in rM: bits of $X come from $Y where rM has 1s and from $Z where rM has 0s.",
+      "timing": "υ"
+    },
+    {
+      "name": "SADD",
+      "opcodes": [
+        "0xDA",
+        "0xDB"
+      ],
+      "category": "bitwise",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "sideways add",
+      "effect": "s($X) ← s(Σ(v($Y) ∧ v̄($Z)))",
+      "description": "Counts the number of bit positions in which $Y has a 1 and $Z (or Z) has a 0 (population count of $Y AND NOT $Z).",
+      "timing": "υ"
+    },
+    {
+      "name": "MOR",
+      "opcodes": [
+        "0xDC",
+        "0xDD"
+      ],
+      "category": "bitwise",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "multiple or",
+      "effect": "mᵀ($X) ← mᵀ($Y) ∨× mᵀ($Z)",
+      "description": "Treats the registers as 8×8 Boolean matrices of bits and forms their Boolean (OR-of-ANDs) matrix product. Useful for permuting, replicating or reversing bytes and bits.",
+      "timing": "υ"
+    },
+    {
+      "name": "MXOR",
+      "opcodes": [
+        "0xDE",
+        "0xDF"
+      ],
+      "category": "bitwise",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "multiple exclusive-or",
+      "effect": "mᵀ($X) ← mᵀ($Y) ⊕× mᵀ($Z)",
+      "description": "Like MOR, but computes the 8×8 bit-matrix product over GF(2), using XOR instead of OR to combine the ANDed terms.",
+      "timing": "υ"
+    },
+    {
+      "name": "SETH",
+      "opcodes": [
+        "0xE0"
+      ],
+      "category": "immediate",
+      "operands": "$X,YZ",
+      "summary": "set to high wyde",
+      "effect": "u($X) ← YZ × 2^48",
+      "description": "Sets $X to the 16-bit constant YZ placed in the high wyde (bits 48–63); all other bits of $X become zero.",
+      "timing": "υ"
+    },
+    {
+      "name": "SETMH",
+      "opcodes": [
+        "0xE1"
+      ],
+      "category": "immediate",
+      "operands": "$X,YZ",
+      "summary": "set to medium high wyde",
+      "effect": "u($X) ← YZ × 2^32",
+      "description": "Sets $X to the 16-bit constant YZ placed in the medium high wyde (bits 32–47); all other bits of $X become zero.",
+      "timing": "υ"
+    },
+    {
+      "name": "SETML",
+      "opcodes": [
+        "0xE2"
+      ],
+      "category": "immediate",
+      "operands": "$X,YZ",
+      "summary": "set to medium low wyde",
+      "effect": "u($X) ← YZ × 2^16",
+      "description": "Sets $X to the 16-bit constant YZ placed in the medium low wyde (bits 16–31); all other bits of $X become zero.",
+      "timing": "υ"
+    },
+    {
+      "name": "SETL",
+      "opcodes": [
+        "0xE3"
+      ],
+      "category": "immediate",
+      "operands": "$X,YZ",
+      "summary": "set to low wyde",
+      "effect": "u($X) ← YZ",
+      "description": "Sets $X to the 16-bit constant YZ placed in the low wyde (bits 0–15); all other bits of $X become zero.",
+      "timing": "υ"
+    },
+    {
+      "name": "INCH",
+      "opcodes": [
+        "0xE4"
+      ],
+      "category": "immediate",
+      "operands": "$X,YZ",
+      "summary": "increase by high wyde",
+      "effect": "u($X) ← (u($X) + YZ × 2^48) mod 2^64",
+      "description": "Adds the 16-bit constant YZ, shifted into the high wyde, to $X modulo 2^64. No overflow is reported.",
+      "timing": "υ"
+    },
+    {
+      "name": "INCMH",
+      "opcodes": [
+        "0xE5"
+      ],
+      "category": "immediate",
+      "operands": "$X,YZ",
+      "summary": "increase by medium high wyde",
+      "effect": "u($X) ← (u($X) + YZ × 2^32) mod 2^64",
+      "description": "Adds the 16-bit constant YZ, shifted into the medium high wyde, to $X modulo 2^64. No overflow is reported.",
+      "timing": "υ"
+    },
+    {
+      "name": "INCML",
+      "opcodes": [
+        "0xE6"
+      ],
+      "category": "immediate",
+      "operands": "$X,YZ",
+      "summary": "increase by medium low wyde",
+      "effect": "u($X) ← (u($X) + YZ × 2^16) mod 2^64",
+      "description": "Adds the 16-bit constant YZ, shifted into the medium low wyde, to $X modulo 2^64. No overflow is reported.",
+      "timing": "υ"
+    },
+    {
+      "name": "INCL",
+      "opcodes": [
+        "0xE7"
+      ],
+      "category": "immediate",
+      "operands": "$X,YZ",
+      "summary": "increase by low wyde",
+      "effect": "u($X) ← (u($X) + YZ) mod 2^64",
+      "description": "Adds the 16-bit constant YZ, shifted into the low wyde, to $X modulo 2^64. No overflow is reported.",
+      "timing": "υ"
+    },
+    {
+      "name": "ORH",
+      "opcodes": [
+        "0xE8"
+      ],
+      "category": "immediate",
+      "operands": "$X,YZ",
+      "summary": "bitwise or with high wyde",
+      "effect": "v($X) ← v($X) ∨ v(YZ ≪ 48)",
+      "description": "ORs the 16-bit constant YZ, shifted into the high wyde, into $X; other bits are unchanged.",
+      "timing": "υ"
+    },
+    {
+      "name": "ORMH",
+      "opcodes": [
+        "0xE9"
+      ],
+      "category": "immediate",
+      "operands": "$X,YZ",
+      "summary": "bitwise or with medium high wyde",
+      "effect": "v($X) ← v($X) ∨ v(YZ ≪ 32)",
+      "description": "ORs the 16-bit constant YZ, shifted into the medium high wyde, into $X; other bits are unchanged.",
+      "timing": "υ"
+    },
+    {
+      "name": "ORML",
+      "opcodes": [
+        "0xEA"
+      ],
+      "category": "immediate",
+      "operands": "$X,YZ",
+      "summary": "bitwise or with medium low wyde",
+      "effect": "v($X) ← v($X) ∨ v(YZ ≪ 16)",
+      "description": "ORs the 16-bit constant YZ, shifted into the medium low wyde, into $X; other bits are unchanged.",
+      "timing": "υ"
+    },
+    {
+      "name": "ORL",
+      "opcodes": [
+        "0xEB"
+      ],
+      "category": "immediate",
+      "operands": "$X,YZ",
+      "summary": "bitwise or with low wyde",
+      "effect": "v($X) ← v($X) ∨ v(YZ)",
+      "description": "ORs the 16-bit constant YZ, shifted into the low wyde, into $X; other bits are unchanged.",
+      "timing": "υ"
+    },
+    {
+      "name": "ANDNH",
+      "opcodes": [
+        "0xEC"
+      ],
+      "category": "immediate",
+      "operands": "$X,YZ",
+      "summary": "bitwise and-not high wyde",
+      "effect": "v($X) ← v($X) ∧ v̄(YZ ≪ 48)",
+      "description": "Clears in $X the bits that are 1 in the 16-bit constant YZ shifted into the high wyde; other bits are unchanged.",
+      "timing": "υ"
+    },
+    {
+      "name": "ANDNMH",
+      "opcodes": [
+        "0xED"
+      ],
+      "category": "immediate",
+      "operands": "$X,YZ",
+      "summary": "bitwise and-not medium high wyde",
+      "effect": "v($X) ← v($X) ∧ v̄(YZ ≪ 32)",
+      "description": "Clears in $X the bits that are 1 in the 16-bit constant YZ shifted into the medium high wyde; other bits are unchanged.",
+      "timing": "υ"
+    },
+    {
+      "name": "ANDNML",
+      "opcodes": [
+        "0xEE"
+      ],
+      "category": "immediate",
+      "operands": "$X,YZ",
+      "summary": "bitwise and-not medium low wyde",
+      "effect": "v($X) ← v($X) ∧ v̄(YZ ≪ 16)",
+      "description": "Clears in $X the bits that are 1 in the 16-bit constant YZ shifted into the medium low wyde; other bits are unchanged.",
+      "timing": "υ"
+    },
+    {
+      "name": "ANDNL",
+      "opcodes": [
+        "0xEF"
+      ],
+      "category": "immediate",
+      "operands": "$X,YZ",
+      "summary": "bitwise and-not low wyde",
+      "effect": "v($X) ← v($X) ∧ v̄(YZ)",
+      "description": "Clears in $X the bits that are 1 in the 16-bit constant YZ shifted into the low wyde; other bits are unchanged.",
+      "timing": "υ"
+    },
+    {
+      "name": "JMP",
+      "opcodes": [
+        "0xF0",
+        "0xF1"
+      ],
+      "category": "jump",
+      "operands": "RA",
+      "summary": "jump",
+      "effect": "@ ← RA",
+      "description": "Unconditional jump to the relative address RA, encoded as a signed 24-bit tetra offset XYZ (opcode #F0 forward, #F1 backward).",
+      "timing": "υ"
+    },
+    {
+      "name": "PUSHJ",
+      "opcodes": [
+        "0xF2",
+        "0xF3"
+      ],
+      "category": "jump",
+      "operands": "$X,RA",
+      "summary": "push registers and jump",
+      "effect": "push(X) and set rJ ← @ + 4, @ ← RA",
+      "description": "Subroutine call to the relative address RA: local registers $0…$(X−1) are pushed onto the register stack (the callee sees $X+1… as $0…), rJ receives the return address, and control goes to RA. Return with POP.",
+      "timing": "υ"
+    },
+    {
+      "name": "GETA",
+      "opcodes": [
+        "0xF4",
+        "0xF5"
+      ],
+      "category": "jump",
+      "operands": "$X,RA",
+      "summary": "get address",
+      "effect": "u($X) ← RA",
+      "description": "Sets $X to the absolute address corresponding to the relative address RA (a signed 16-bit tetra offset from @). Does not jump.",
+      "timing": "υ"
+    },
+    {
+      "name": "PUT",
+      "opcodes": [
+        "0xF6",
+        "0xF7"
+      ],
+      "category": "system",
+      "operands": "X,$Z|Z",
+      "summary": "put into special register",
+      "effect": "u(g[X]) ← u($Z)",
+      "description": "Copies $Z (or the byte Z) into special register X (written e.g. PUT rM,$1). Some registers (rC, rN, rO, rS, rI, rT, rTT, rK, rQ, rU, rV) cannot be changed in user mode, and rG/rL/rA have restrictions; violations cause an illegal or privileged instruction interrupt.",
+      "timing": "υ"
+    },
+    {
+      "name": "POP",
+      "opcodes": [
+        "0xF8"
+      ],
+      "category": "jump",
+      "operands": "X,YZ",
+      "summary": "pop registers and return",
+      "effect": "pop(X), @ ← rJ + 4×YZ",
+      "description": "Returns from a subroutine called by PUSHJ/PUSHGO: the caller's registers are restored, the X main results ($0…$(X−1), with $(X−1) the principal result) are passed back, and control goes to rJ + 4·YZ (usually POP X,0).",
+      "timing": "3υ"
+    },
+    {
+      "name": "RESUME",
+      "opcodes": [
+        "0xF9"
+      ],
+      "category": "system",
+      "operands": "Z",
+      "summary": "resume after interrupt",
+      "effect": "@ ← rW (Z = 0) or rWW (Z = 1), reissuing the instruction in rX/rXX if requested",
+      "description": "Returns from an interrupt handler. RESUME 0 continues at rW after optionally executing the instruction in rX (user trip handlers); RESUME 1 (privileged) uses rWW/rXX and is used by the operating system after a TRAP or dynamic trap.",
+      "timing": "5υ"
+    },
+    {
+      "name": "SAVE",
+      "opcodes": [
+        "0xFA"
+      ],
+      "category": "system",
+      "operands": "$X,0",
+      "summary": "save process state",
+      "effect": "u($X) ← context",
+      "description": "Pushes all local and global registers and the relevant special registers onto the register stack in memory and sets $X to the address of the saved context. X must be ≥ rG. Used for context switching.",
+      "timing": "20μ+υ"
+    },
+    {
+      "name": "UNSAVE",
+      "opcodes": [
+        "0xFB"
+      ],
+      "category": "system",
+      "operands": "0,$Z",
+      "summary": "restore process state",
+      "effect": "context ← u($Z)",
+      "description": "Restores a context previously saved by SAVE, given its address in $Z: the register stack, global registers and special registers are reloaded.",
+      "timing": "20μ+υ"
+    },
+    {
+      "name": "SYNC",
+      "opcodes": [
+        "0xFC"
+      ],
+      "category": "system",
+      "operands": "XYZ",
+      "summary": "synchronize",
+      "effect": "restrict parallel activities according to XYZ",
+      "description": "Synchronization barrier: XYZ = 0 orders stores, 1 orders loads, 2 orders both, 3 orders all memory references; XYZ = 4–7 (privileged) control power-saving and cache cleaning. XYZ > 7 is illegal.",
+      "timing": "υ"
+    },
+    {
+      "name": "SWYM",
+      "opcodes": [
+        "0xFD"
+      ],
+      "category": "system",
+      "operands": "X,Y,Z",
+      "summary": "sympathize with your machinery",
+      "effect": "no operation",
+      "description": "No-op: does nothing except advance to the next instruction. The X, Y, Z fields may carry hints for the hardware or the simulator.",
+      "timing": "υ"
+    },
+    {
+      "name": "GET",
+      "opcodes": [
+        "0xFE"
+      ],
+      "category": "system",
+      "operands": "$X,Z",
+      "summary": "get from special register",
+      "effect": "u($X) ← u(g[Z])",
+      "description": "Copies special register Z into $X (written e.g. GET $1,rJ). Z must be less than 32.",
+      "timing": "υ"
+    },
+    {
+      "name": "TRIP",
+      "opcodes": [
+        "0xFF"
+      ],
+      "category": "system",
+      "operands": "X,Y,Z",
+      "summary": "trip",
+      "effect": "rW ← @+4, rX ← #80000000‖instruction, rY ← $Y, rZ ← $Z, rB ← $255, $255 ← rJ, @ ← #00",
+      "description": "Forces a user-level trip interrupt to location #00, saving state in rW, rX, rY, rZ and rB; the handler returns with RESUME 0. Arithmetic exceptions enabled in rA cause analogous trips to their handler addresses (#10, #20, …).",
+      "timing": "5υ"
+    }
+  ],
+  "aliases": [
+    {
+      "name": "SET",
+      "expandsTo": "SET $X,$Y → OR $X,$Y,0;  SET $X,YZ → SETL $X,YZ",
+      "category": "immediate",
+      "operands": "$X,$Y|YZ",
+      "summary": "set register",
+      "description": "MMIXAL convenience form. With a register second operand it assembles as OR $X,$Y,0 (copy $Y to $X); with a constant it assembles as SETL $X,YZ, so the constant must fit in 16 bits."
+    },
+    {
+      "name": "LDA",
+      "expandsTo": "ADDU $X,$Y,$Z|Z",
+      "category": "arithmetic",
+      "operands": "$X,$Y,$Z|Z",
+      "summary": "load address",
+      "description": "MMIXAL synonym for ADDU (same opcodes #22/#23): sets $X to the address A = $Y + $Z (or $Y + Z). Commonly written LDA $X,label, where the label is reached through a GREG base register."
+    }
+  ],
+  "pseudoOps": [
+    {
+      "name": "IS",
+      "operands": "expression",
+      "summary": "define symbol",
+      "description": "Defines the label to be equal to the value of the expression (a constant, address, or register, e.g. \"n IS $1\" or \"N IS 100\"). No code is assembled."
+    },
+    {
+      "name": "GREG",
+      "operands": "expression",
+      "summary": "allocate global register",
+      "description": "Allocates a new global register (counting down from $254) initialized to the expression's value and defines the label as that register. GREG @ (or an address) creates a base register that MMIXAL uses to address nearby memory via base+offset."
+    },
+    {
+      "name": "LOC",
+      "operands": "expression",
+      "summary": "set location",
+      "description": "Sets the current location @ to the value of the expression; subsequent instructions and data are assembled there (e.g. LOC #100 or LOC Data_Segment). A label, if present, is set to the new @."
+    },
+    {
+      "name": "BYTE",
+      "operands": "expression,…",
+      "summary": "assemble bytes",
+      "description": "Assembles one byte for each expression; string constants such as \"Hello\" contribute one byte per character. Values must fit in 8 bits. Not aligned."
+    },
+    {
+      "name": "WYDE",
+      "operands": "expression,…",
+      "summary": "assemble wydes",
+      "description": "Assembles each expression as a 2-byte wyde, after aligning @ to a multiple of 2."
+    },
+    {
+      "name": "TETRA",
+      "operands": "expression,…",
+      "summary": "assemble tetrabytes",
+      "description": "Assembles each expression as a 4-byte tetrabyte, after aligning @ to a multiple of 4."
+    },
+    {
+      "name": "OCTA",
+      "operands": "expression,…",
+      "summary": "assemble octabytes",
+      "description": "Assembles each expression as an 8-byte octabyte, after aligning @ to a multiple of 8."
+    },
+    {
+      "name": "PREFIX",
+      "operands": "symbol",
+      "summary": "set symbol prefix",
+      "description": "Sets the current prefix that is prepended to subsequent symbols not starting with \":\"; PREFIX : resets it. Provides a simple module/namespace mechanism."
+    },
+    {
+      "name": "LOCAL",
+      "operands": "register",
+      "summary": "declare local register",
+      "description": "Declares that the given register number must be local (i.e. below rG); the assembler checks that the final number of global registers allows this."
+    },
+    {
+      "name": "BSPEC",
+      "operands": "expression",
+      "summary": "begin special data",
+      "description": "Begins special-purpose data (e.g. for debuggers or loaders) of the given type (0–255) in the object file; everything up to ESPEC goes into the special block rather than into memory."
+    },
+    {
+      "name": "ESPEC",
+      "operands": "",
+      "summary": "end special data",
+      "description": "Ends a block of special data started by BSPEC."
+    }
+  ],
+  "specialRegisters": [
+    {
+      "name": "rB",
+      "number": 0,
+      "summary": "bootstrap register (trip)",
+      "description": "Receives the old value of $255 when a trip interrupt (TRIP or enabled arithmetic exception) occurs; $255 is then set to rJ."
+    },
+    {
+      "name": "rD",
+      "number": 1,
+      "summary": "dividend register",
+      "description": "Holds the high 64 bits of the 128-bit dividend for DIVU."
+    },
+    {
+      "name": "rE",
+      "number": 2,
+      "summary": "epsilon register",
+      "description": "Holds the floating-point tolerance ε used by FCMPE, FEQLE and FUNE."
+    },
+    {
+      "name": "rH",
+      "number": 3,
+      "summary": "himult register",
+      "description": "Receives the high 64 bits of the 128-bit product computed by MULU."
+    },
+    {
+      "name": "rJ",
+      "number": 4,
+      "summary": "return-jump register",
+      "description": "Set to the return address by PUSHJ and PUSHGO; POP returns to rJ + 4·YZ."
+    },
+    {
+      "name": "rM",
+      "number": 5,
+      "summary": "multiplex mask register",
+      "description": "Mask used by MUX to select bits from $Y (1s) or $Z (0s)."
+    },
+    {
+      "name": "rR",
+      "number": 6,
+      "summary": "remainder register",
+      "description": "Receives the remainder from DIV and DIVU."
+    },
+    {
+      "name": "rBB",
+      "number": 7,
+      "summary": "bootstrap register (trap)",
+      "description": "Receives the old value of $255 when a TRAP or dynamic trap occurs."
+    },
+    {
+      "name": "rC",
+      "number": 8,
+      "summary": "cycle counter",
+      "description": "Incremented on every clock cycle; cannot be changed in user mode."
+    },
+    {
+      "name": "rN",
+      "number": 9,
+      "summary": "serial number",
+      "description": "Read-only identification of the processor: version, revision and serial number."
+    },
+    {
+      "name": "rO",
+      "number": 10,
+      "summary": "register stack offset",
+      "description": "Address in memory corresponding to the bottom of the current register stack frame (local $0); maintained by PUSH/POP/SAVE/UNSAVE."
+    },
+    {
+      "name": "rS",
+      "number": 11,
+      "summary": "register stack pointer",
+      "description": "Address in memory beyond which register stack entries have not yet been stored."
+    },
+    {
+      "name": "rI",
+      "number": 12,
+      "summary": "interval counter",
+      "description": "Decremented every cycle; causes an interval interrupt when it reaches zero."
+    },
+    {
+      "name": "rT",
+      "number": 13,
+      "summary": "trap address register",
+      "description": "Address to which TRAP instructions (forced traps) jump."
+    },
+    {
+      "name": "rTT",
+      "number": 14,
+      "summary": "dynamic trap address register",
+      "description": "Address to which dynamic traps (external interrupts) jump."
+    },
+    {
+      "name": "rK",
+      "number": 15,
+      "summary": "interrupt mask register",
+      "description": "Enables or disables individual program and machine interrupts."
+    },
+    {
+      "name": "rQ",
+      "number": 16,
+      "summary": "interrupt request register",
+      "description": "Records pending interrupt requests; dynamic traps occur for bits enabled in rK."
+    },
+    {
+      "name": "rU",
+      "number": 17,
+      "summary": "usage counter",
+      "description": "Counts instructions matching a pattern of opcodes (e.g. all instructions or only loads)."
+    },
+    {
+      "name": "rV",
+      "number": 18,
+      "summary": "virtual translation register",
+      "description": "Specifies the page size, page table root and other parameters of virtual address translation."
+    },
+    {
+      "name": "rG",
+      "number": 19,
+      "summary": "global threshold register",
+      "description": "Registers $rG…$255 are global, $0…$(rG−1) are local or marginal; 32 ≤ rG ≤ 255. Set with PUT (normally by the loader from the number of GREGs)."
+    },
+    {
+      "name": "rL",
+      "number": 20,
+      "summary": "local threshold register",
+      "description": "Number of currently local registers: $0…$(rL−1) are local; registers between rL and rG are marginal (read as zero)."
+    },
+    {
+      "name": "rA",
+      "number": 21,
+      "summary": "arithmetic status register",
+      "description": "Holds the exception enable bits (DVWIOUZX, bits 8–15), the sticky event bits (bits 0–7) and the floating rounding mode (bits 16–17)."
+    },
+    {
+      "name": "rF",
+      "number": 22,
+      "summary": "failure location register",
+      "description": "Receives the physical address of a memory reference that caused a parity or similar machine failure."
+    },
+    {
+      "name": "rP",
+      "number": 23,
+      "summary": "prediction register",
+      "description": "Holds the value compared against memory by CSWAP; receives the memory value if the comparison fails."
+    },
+    {
+      "name": "rW",
+      "number": 24,
+      "summary": "where-interrupted register (trip)",
+      "description": "Address of the instruction following the one that caused a trip; RESUME 0 returns there."
+    },
+    {
+      "name": "rX",
+      "number": 25,
+      "summary": "execution register (trip)",
+      "description": "The interrupted instruction at the time of a trip (with sign bit set); RESUME 0 can reissue it."
+    },
+    {
+      "name": "rY",
+      "number": 26,
+      "summary": "Y operand (trip)",
+      "description": "The Y operand ($Y or Y) of the instruction interrupted by a trip."
+    },
+    {
+      "name": "rZ",
+      "number": 27,
+      "summary": "Z operand (trip)",
+      "description": "The Z operand ($Z or Z) of the instruction interrupted by a trip."
+    },
+    {
+      "name": "rWW",
+      "number": 28,
+      "summary": "where-interrupted register (trap)",
+      "description": "Address of the instruction following the one interrupted by a TRAP or dynamic trap; RESUME 1 returns there."
+    },
+    {
+      "name": "rXX",
+      "number": 29,
+      "summary": "execution register (trap)",
+      "description": "The instruction interrupted by a TRAP or dynamic trap."
+    },
+    {
+      "name": "rYY",
+      "number": 30,
+      "summary": "Y operand (trap)",
+      "description": "The Y operand of the instruction interrupted by a TRAP or dynamic trap."
+    },
+    {
+      "name": "rZZ",
+      "number": 31,
+      "summary": "Z operand (trap)",
+      "description": "The Z operand of the instruction interrupted by a TRAP or dynamic trap."
+    }
+  ],
+  "predefinedSymbols": [
+    {
+      "name": "Halt",
+      "value": "0",
+      "summary": "TRAP code (Y field): terminate the program; exit code in $255",
+      "group": "trap"
+    },
+    {
+      "name": "Fopen",
+      "value": "1",
+      "summary": "TRAP code (Y field): open a file: $255 points to (name, mode)",
+      "group": "trap"
+    },
+    {
+      "name": "Fclose",
+      "value": "2",
+      "summary": "TRAP code (Y field): close a file handle",
+      "group": "trap"
+    },
+    {
+      "name": "Fread",
+      "value": "3",
+      "summary": "TRAP code (Y field): read bytes: $255 points to (buffer, size)",
+      "group": "trap"
+    },
+    {
+      "name": "Fgets",
+      "value": "4",
+      "summary": "TRAP code (Y field): read a line of bytes, terminated by newline or size limit",
+      "group": "trap"
+    },
+    {
+      "name": "Fgetws",
+      "value": "5",
+      "summary": "TRAP code (Y field): read a line of wydes (16-bit characters)",
+      "group": "trap"
+    },
+    {
+      "name": "Fwrite",
+      "value": "6",
+      "summary": "TRAP code (Y field): write bytes: $255 points to (buffer, size)",
+      "group": "trap"
+    },
+    {
+      "name": "Fputs",
+      "value": "7",
+      "summary": "TRAP code (Y field): write a zero-terminated byte string at address $255",
+      "group": "trap"
+    },
+    {
+      "name": "Fputws",
+      "value": "8",
+      "summary": "TRAP code (Y field): write a zero-terminated wyde string at address $255",
+      "group": "trap"
+    },
+    {
+      "name": "Fseek",
+      "value": "9",
+      "summary": "TRAP code (Y field): set file position to offset $255 (negative: from end)",
+      "group": "trap"
+    },
+    {
+      "name": "Ftell",
+      "value": "10",
+      "summary": "TRAP code (Y field): return current file position in $255",
+      "group": "trap"
+    },
+    {
+      "name": "TextRead",
+      "value": "0",
+      "summary": "Fopen mode: open for reading text",
+      "group": "filemode"
+    },
+    {
+      "name": "TextWrite",
+      "value": "1",
+      "summary": "Fopen mode: open for writing text",
+      "group": "filemode"
+    },
+    {
+      "name": "BinaryRead",
+      "value": "2",
+      "summary": "Fopen mode: open for reading binary data",
+      "group": "filemode"
+    },
+    {
+      "name": "BinaryWrite",
+      "value": "3",
+      "summary": "Fopen mode: open for writing binary data",
+      "group": "filemode"
+    },
+    {
+      "name": "BinaryReadWrite",
+      "value": "4",
+      "summary": "Fopen mode: open for reading and writing binary data",
+      "group": "filemode"
+    },
+    {
+      "name": "StdIn",
+      "value": "0",
+      "summary": "predefined file handle: standard input",
+      "group": "stream"
+    },
+    {
+      "name": "StdOut",
+      "value": "1",
+      "summary": "predefined file handle: standard output",
+      "group": "stream"
+    },
+    {
+      "name": "StdErr",
+      "value": "2",
+      "summary": "predefined file handle: standard error",
+      "group": "stream"
+    },
+    {
+      "name": "ROUND_CURRENT",
+      "value": "0",
+      "summary": "rounding mode: use the rounding mode currently in rA",
+      "group": "rounding"
+    },
+    {
+      "name": "ROUND_OFF",
+      "value": "1",
+      "summary": "rounding mode: round toward zero (truncate)",
+      "group": "rounding"
+    },
+    {
+      "name": "ROUND_UP",
+      "value": "2",
+      "summary": "rounding mode: round toward +∞",
+      "group": "rounding"
+    },
+    {
+      "name": "ROUND_DOWN",
+      "value": "3",
+      "summary": "rounding mode: round toward −∞",
+      "group": "rounding"
+    },
+    {
+      "name": "ROUND_NEAR",
+      "value": "4",
+      "summary": "rounding mode: round to nearest (ties to even)",
+      "group": "rounding"
+    },
+    {
+      "name": "Inf",
+      "value": "#7FF0000000000000",
+      "summary": "bit pattern of floating-point +∞ (high wyde #7FF0, usable with SETH/ORH)",
+      "group": "misc"
+    },
+    {
+      "name": "Data_Segment",
+      "value": "#2000000000000000",
+      "summary": "start of the data segment (variables)",
+      "group": "segment"
+    },
+    {
+      "name": "Pool_Segment",
+      "value": "#4000000000000000",
+      "summary": "start of the pool segment (command-line arguments, heap)",
+      "group": "segment"
+    },
+    {
+      "name": "Stack_Segment",
+      "value": "#6000000000000000",
+      "summary": "start of the stack segment (register stack)",
+      "group": "segment"
+    },
+    {
+      "name": "D_BIT",
+      "value": "#80",
+      "summary": "rA exception bit: integer divide check",
+      "group": "exception"
+    },
+    {
+      "name": "V_BIT",
+      "value": "#40",
+      "summary": "rA exception bit: integer overflow",
+      "group": "exception"
+    },
+    {
+      "name": "W_BIT",
+      "value": "#20",
+      "summary": "rA exception bit: float-to-fix overflow",
+      "group": "exception"
+    },
+    {
+      "name": "I_BIT",
+      "value": "#10",
+      "summary": "rA exception bit: invalid floating operation",
+      "group": "exception"
+    },
+    {
+      "name": "O_BIT",
+      "value": "#08",
+      "summary": "rA exception bit: floating overflow",
+      "group": "exception"
+    },
+    {
+      "name": "U_BIT",
+      "value": "#04",
+      "summary": "rA exception bit: floating underflow",
+      "group": "exception"
+    },
+    {
+      "name": "Z_BIT",
+      "value": "#02",
+      "summary": "rA exception bit: floating division by zero",
+      "group": "exception"
+    },
+    {
+      "name": "X_BIT",
+      "value": "#01",
+      "summary": "rA exception bit: floating inexact",
+      "group": "exception"
+    },
+    {
+      "name": "D_Handler",
+      "value": "#10",
+      "summary": "trip handler address for integer divide check exceptions",
+      "group": "handler"
+    },
+    {
+      "name": "V_Handler",
+      "value": "#20",
+      "summary": "trip handler address for integer overflow exceptions",
+      "group": "handler"
+    },
+    {
+      "name": "W_Handler",
+      "value": "#30",
+      "summary": "trip handler address for float-to-fix overflow exceptions",
+      "group": "handler"
+    },
+    {
+      "name": "I_Handler",
+      "value": "#40",
+      "summary": "trip handler address for invalid floating operation exceptions",
+      "group": "handler"
+    },
+    {
+      "name": "O_Handler",
+      "value": "#50",
+      "summary": "trip handler address for floating overflow exceptions",
+      "group": "handler"
+    },
+    {
+      "name": "U_Handler",
+      "value": "#60",
+      "summary": "trip handler address for floating underflow exceptions",
+      "group": "handler"
+    },
+    {
+      "name": "Z_Handler",
+      "value": "#70",
+      "summary": "trip handler address for floating division by zero exceptions",
+      "group": "handler"
+    },
+    {
+      "name": "X_Handler",
+      "value": "#80",
+      "summary": "trip handler address for floating inexact exceptions",
+      "group": "handler"
+    }
+  ]
+}
