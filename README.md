@@ -90,8 +90,8 @@ Choose the icon for MMIX files in the settings (`mmix.fileIcon`) or with **MMIX:
 
 | Setting | Icon |
 |---|---|
-| `default` | violet tile with a white M |
-| `mmixLogo` | the black M from the official MMIX logo, on white |
+| `mmixLogo` (default) | the black M from the official MMIX logo, on white |
+| `violet` | violet tile with a white M |
 | `knuth` | photo of Donald Knuth |
 
 VS Code reads file icons only once per window, so the extension offers **Reload Window** after a change.

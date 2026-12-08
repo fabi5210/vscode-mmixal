@@ -362,15 +362,15 @@ async function pickTemplate(extUri: vscode.Uri): Promise<Template | undefined> {
 // extension rewrites the icon path in its own package.json and asks for a window reload. Each choice
 // is a separate file, so the image URL changes and VS Code does not show a cached copy.
 const FILE_ICONS: Record<string, { label: string; detail: string; light: string; dark: string }> = {
-  default: { label: "MMIX (violet)", detail: "Violet tile with a white M", light: "default-light.svg", dark: "default-dark.svg" },
   mmixLogo: { label: "MMIX logo", detail: "Black M from the official MMIX logo on white", light: "mmix-logo.svg", dark: "mmix-logo.svg" },
+  violet: { label: "MMIX (violet)", detail: "Violet tile with a white M", light: "default-light.svg", dark: "default-dark.svg" },
   knuth: { label: "Donald Knuth", detail: "Photo by Alex Handy, CC BY-SA 2.0", light: "knuth.svg", dark: "knuth.svg" },
 };
 
 /** Points the mmix language icon in package.json at the configured file. Returns true when it changed. */
 export async function applyFileIcon(extUri: vscode.Uri): Promise<boolean> {
-  const choice = vscode.workspace.getConfiguration("mmix").get<string>("fileIcon", "default");
-  const icon = FILE_ICONS[choice] ?? FILE_ICONS.default;
+  const choice = vscode.workspace.getConfiguration("mmix").get<string>("fileIcon", "mmixLogo");
+  const icon = FILE_ICONS[choice] ?? FILE_ICONS.mmixLogo;
   const want = { light: `./icons/file/${icon.light}`, dark: `./icons/file/${icon.dark}` };
   const manifestUri = vscode.Uri.joinPath(extUri, "package.json");
   const text = Buffer.from(await vscode.workspace.fs.readFile(manifestUri)).toString("utf8");
@@ -455,7 +455,7 @@ export function activate(context: vscode.ExtensionContext) {
       if (e.affectsConfiguration("mmix")) vscode.workspace.textDocuments.forEach((d) => refreshDiagnostics(d, diags));
     }),
     vscode.commands.registerCommand("mmix.chooseFileIcon", async () => {
-      const current = vscode.workspace.getConfiguration("mmix").get<string>("fileIcon", "default");
+      const current = vscode.workspace.getConfiguration("mmix").get<string>("fileIcon", "mmixLogo");
       const pick = await vscode.window.showQuickPick(
         Object.entries(FILE_ICONS).map(([id, i]) => ({
           id,

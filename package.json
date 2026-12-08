@@ -46,8 +46,8 @@
         ],
         "configuration": "./language-configuration.json",
         "icon": {
-          "light": "./icons/file/default-light.svg",
-          "dark": "./icons/file/default-dark.svg"
+          "light": "./icons/file/mmix-logo.svg",
+          "dark": "./icons/file/mmix-logo.svg"
         }
       }
     ],
@@ -81,20 +81,20 @@
       "properties": {
         "mmix.fileIcon": {
           "type": "string",
-          "default": "default",
+          "default": "mmixLogo",
           "enum": [
-            "default",
             "mmixLogo",
+            "violet",
             "knuth"
           ],
           "enumItemLabels": [
-            "MMIX (violet)",
             "MMIX logo (black M on white)",
+            "MMIX (violet)",
             "Donald Knuth (photo)"
           ],
           "enumDescriptions": [
-            "Violet tile with a white M (the original icon).",
             "White tile with the black M from the official MMIX logo.",
+            "Violet tile with a white M.",
             "Photo of Donald Knuth (Alex Handy, CC BY-SA 2.0)."
           ],
           "markdownDescription": "Icon shown for MMIX files (`.mms`, `.mmix`, `.mmixal`). VS Code needs a window reload to show the new icon; the extension offers one."

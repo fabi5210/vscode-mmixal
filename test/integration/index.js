@@ -96,10 +96,10 @@ exports.run = async function () {
     const mmixCfg = () => vscode.workspace.getConfiguration("mmix");
     await mmixCfg().update("fileIcon", "knuth", vscode.ConfigurationTarget.Global);
     check("fileIcon knuth", await waitFor(() => iconIs("./icons/file/knuth.svg", "./icons/file/knuth.svg")), null);
-    await mmixCfg().update("fileIcon", "mmixLogo", vscode.ConfigurationTarget.Global);
-    check("fileIcon mmixLogo", await waitFor(() => iconIs("./icons/file/mmix-logo.svg", "./icons/file/mmix-logo.svg")), null);
+    await mmixCfg().update("fileIcon", "violet", vscode.ConfigurationTarget.Global);
+    check("fileIcon violet", await waitFor(() => iconIs("./icons/file/default-light.svg", "./icons/file/default-dark.svg")), null);
     await mmixCfg().update("fileIcon", undefined, vscode.ConfigurationTarget.Global);
-    check("fileIcon back to default", await waitFor(() => iconIs("./icons/file/default-light.svg", "./icons/file/default-dark.svg")), null);
+    check("fileIcon default is MMIX logo", await waitFor(() => iconIs("./icons/file/mmix-logo.svg", "./icons/file/mmix-logo.svg")), null);
   } catch (e) {
     check("exception", false, String(e && e.stack));
   }
