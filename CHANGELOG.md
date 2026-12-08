@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- Removed the comparison table from the README.
+
 ## 0.3.1
 
 - The M from the official MMIX logo (black on white) is now the default file icon. The violet tile is still available as `violet`.

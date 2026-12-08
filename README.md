@@ -96,22 +96,6 @@ Choose the icon for MMIX files in the settings (`mmix.fileIcon`) or with **MMIX:
 
 VS Code reads file icons only once per window, so the extension offers **Reload Window** after a change.
 
-## Comparison
-
-| | this extension | Porrapat.vscode-mmix |
-|---|---|---|
-| Opcodes colored only in the opcode field | ✅ | ❌ (anywhere after whitespace) |
-| Category-specific opcode colors | ✅ | ❌ |
-| Trailing comments without `%` | ✅ | ❌ |
-| `2B` / `2F` local references | ✅ | ❌ |
-| Labels with `_` / `:` | ✅ | ❌ |
-| `$256` flagged | ✅ | ❌ |
-| `#FF` never shown as a color | ✅ | ❌ |
-| Hover docs, completion, outline, go-to-definition, rename, diagnostics | ✅ | ❌ |
-| File icon, snippets, program templates | ✅ | ❌ |
-| Code formatter (column alignment) | ✅ | ❌ |
-| Context-aware autocomplete with operand placeholders and signature help | ✅ | ❌ |
-
 ## Development
 
 ```sh
