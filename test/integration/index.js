@@ -88,6 +88,18 @@ exports.run = async function () {
     check("empty file offers templates", tpl.length >= 5, tpl.map((i) => i.label));
     const cmds = await vscode.commands.getCommands(true);
     check("template commands registered", cmds.includes("mmix.newFromTemplate") && cmds.includes("mmix.insertTemplate"), null);
+
+    // ---- file icon setting ----
+    const manifestPath = path.join(__dirname, "..", "..", "package.json");
+    const iconIs = (light, dark) => { const i = JSON.parse(fs.readFileSync(manifestPath, "utf8")).contributes.languages[0].icon; return i.light === light && i.dark === dark; };
+    const waitFor = async (pred) => { for (let i = 0; i < 40 && !pred(); i++) await new Promise((r) => setTimeout(r, 100)); return pred(); };
+    const mmixCfg = () => vscode.workspace.getConfiguration("mmix");
+    await mmixCfg().update("fileIcon", "knuth", vscode.ConfigurationTarget.Global);
+    check("fileIcon knuth", await waitFor(() => iconIs("./icons/file/knuth.svg", "./icons/file/knuth.svg")), null);
+    await mmixCfg().update("fileIcon", "mmixLogo", vscode.ConfigurationTarget.Global);
+    check("fileIcon mmixLogo", await waitFor(() => iconIs("./icons/file/mmix-logo.svg", "./icons/file/mmix-logo.svg")), null);
+    await mmixCfg().update("fileIcon", undefined, vscode.ConfigurationTarget.Global);
+    check("fileIcon back to default", await waitFor(() => iconIs("./icons/file/default-light.svg", "./icons/file/default-dark.svg")), null);
   } catch (e) {
     check("exception", false, String(e && e.stack));
   }

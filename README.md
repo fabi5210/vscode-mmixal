@@ -83,7 +83,18 @@ Main LDA $255,Msg   % load          →   Main    LDA     $255,Msg              
   `mmix.diagnostics.enable`.
 - **Folding** for comment blocks and `% region` / `% endregion`.
 - **Snippets**: `main`, `puts`, `halt`, `loop`, `sub`, `call`, `rj`, `ifz`, `greg`, `is`.
-- **File icon** for MMIX sources, and editor defaults that suit MMIXAL's tab-aligned columns.
+- **Editor defaults** that suit MMIXAL's tab-aligned columns.
+
+### File icon
+Choose the icon for MMIX files in the settings (`mmix.fileIcon`) or with **MMIX: Choose File Icon…**:
+
+| Setting | Icon |
+|---|---|
+| `default` | violet tile with a white M |
+| `mmixLogo` | the black M from the official MMIX logo, on white |
+| `knuth` | photo of Donald Knuth |
+
+VS Code reads file icons only once per window, so the extension offers **Reload Window** after a change.
 
 ## Comparison
 
@@ -116,4 +127,12 @@ The grammar is generated from `scripts/build-grammar.mjs`. The opcode reference 
 
 ## License
 
-MIT
+MIT, except for the images credited below.
+
+## Image credits
+- The M in `icons/file/mmix-logo.svg` is traced from the MMIX logo on
+  [Donald Knuth's MMIX page](https://www-cs-faculty.stanford.edu/~knuth/mmix.html).
+- `icons/file/knuth.svg` contains a crop of
+  [“Donald Ervin Knuth (cropped).jpg”](https://commons.wikimedia.org/wiki/File:Donald_Ervin_Knuth_(cropped).jpg)
+  by Alex Handy, licensed under [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). The crop is
+  shared under the same license.
