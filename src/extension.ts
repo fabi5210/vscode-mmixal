@@ -1,4 +1,6 @@
 import * as vscode from "vscode";
+import * as path from "path";
+import { promises as fsp } from "fs";
 import {
   ParsedDocument,
   Span,
@@ -355,6 +357,50 @@ async function pickTemplate(extUri: vscode.Uri): Promise<Template | undefined> {
   return pick?.t;
 }
 
+// ---------- file icon ----------
+// VS Code reads a language's icon only from package.json, so there is no API to change it. The
+// extension rewrites the icon path in its own package.json and asks for a window reload. Each choice
+// is a separate file, so the image URL changes and VS Code does not show a cached copy.
+const FILE_ICONS: Record<string, { label: string; detail: string; light: string; dark: string }> = {
+  default: { label: "MMIX (violet)", detail: "Violet tile with a white M", light: "default-light.svg", dark: "default-dark.svg" },
+  mmixLogo: { label: "MMIX logo", detail: "Black M from the official MMIX logo on white", light: "mmix-logo.svg", dark: "mmix-logo.svg" },
+  knuth: { label: "Donald Knuth", detail: "Photo by Alex Handy, CC BY-SA 2.0", light: "knuth.svg", dark: "knuth.svg" },
+};
+
+/** Points the mmix language icon in package.json at the configured file. Returns true when it changed. */
+export async function applyFileIcon(extUri: vscode.Uri): Promise<boolean> {
+  const choice = vscode.workspace.getConfiguration("mmix").get<string>("fileIcon", "default");
+  const icon = FILE_ICONS[choice] ?? FILE_ICONS.default;
+  const want = { light: `./icons/file/${icon.light}`, dark: `./icons/file/${icon.dark}` };
+  const manifestUri = vscode.Uri.joinPath(extUri, "package.json");
+  const text = Buffer.from(await vscode.workspace.fs.readFile(manifestUri)).toString("utf8");
+  const manifest = JSON.parse(text);
+  const lang = manifest.contributes.languages.find((l: { id: string }) => l.id === LANG);
+  if (lang.icon?.light === want.light && lang.icon?.dark === want.dark) return false;
+  lang.icon = want;
+  await vscode.workspace.fs.writeFile(manifestUri, Buffer.from(JSON.stringify(manifest, null, 2) + "\n", "utf8"));
+  // VS Code caches the manifests of installed extensions and only rescans them when the mtime of
+  // extensions.json in the extensions folder changes. Touch that file (its content stays the same)
+  // so that a single reload shows the new icon.
+  if (extUri.scheme === "file") {
+    const now = new Date();
+    await fsp.utimes(path.join(path.dirname(extUri.fsPath), "extensions.json"), now, now).catch(() => undefined);
+  }
+  return true;
+}
+
+async function syncFileIcon(extUri: vscode.Uri) {
+  try {
+    if (!(await applyFileIcon(extUri))) return;
+  } catch (e) {
+    vscode.window.showWarningMessage(`MMIX: could not change the file icon (${e instanceof Error ? e.message : e}).`);
+    return;
+  }
+  const reload = "Reload Window";
+  if ((await vscode.window.showInformationMessage("MMIX: reload the window to show the new file icon.", reload)) === reload)
+    vscode.commands.executeCommand("workbench.action.reloadWindow");
+}
+
 export function activate(context: vscode.ExtensionContext) {
   const diags = vscode.languages.createDiagnosticCollection(LANG);
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -405,9 +451,25 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.workspace.onDidChangeTextDocument((e) => schedule(e.document)),
     vscode.workspace.onDidCloseTextDocument((d) => diags.delete(d.uri)),
     vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration("mmix.fileIcon")) syncFileIcon(context.extensionUri);
       if (e.affectsConfiguration("mmix")) vscode.workspace.textDocuments.forEach((d) => refreshDiagnostics(d, diags));
     }),
+    vscode.commands.registerCommand("mmix.chooseFileIcon", async () => {
+      const current = vscode.workspace.getConfiguration("mmix").get<string>("fileIcon", "default");
+      const pick = await vscode.window.showQuickPick(
+        Object.entries(FILE_ICONS).map(([id, i]) => ({
+          id,
+          label: i.label,
+          detail: i.detail,
+          description: id === current ? "current" : undefined,
+          iconPath: vscode.Uri.joinPath(context.extensionUri, "icons", "file", i.light),
+        })),
+        { placeHolder: "Icon for MMIX files" },
+      );
+      if (pick) await vscode.workspace.getConfiguration("mmix").update("fileIcon", pick.id, vscode.ConfigurationTarget.Global);
+    }),
   );
+  syncFileIcon(context.extensionUri);
   vscode.workspace.textDocuments.forEach((d) => refreshDiagnostics(d, diags));
 }
 

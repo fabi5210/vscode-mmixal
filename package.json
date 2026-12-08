@@ -2,7 +2,7 @@
   "name": "vscode-mmixal",
   "displayName": "MMIX Assembly (MMIXAL)",
   "description": "Precise syntax highlighting, hover docs for all 256 opcodes, completion, outline, go-to-definition and diagnostics for Knuth's MMIX assembly language.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "fabi5210",
   "license": "MIT",
   "icon": "icons/icon.png",
@@ -27,7 +27,9 @@
     "asm"
   ],
   "main": "./dist/extension.js",
-  "activationEvents": [],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "contributes": {
     "languages": [
       {
@@ -44,8 +46,8 @@
         ],
         "configuration": "./language-configuration.json",
         "icon": {
-          "light": "./icons/mmix-file-light.svg",
-          "dark": "./icons/mmix-file-dark.svg"
+          "light": "./icons/file/default-light.svg",
+          "dark": "./icons/file/default-dark.svg"
         }
       }
     ],
@@ -77,6 +79,26 @@
     "configuration": {
       "title": "MMIX",
       "properties": {
+        "mmix.fileIcon": {
+          "type": "string",
+          "default": "default",
+          "enum": [
+            "default",
+            "mmixLogo",
+            "knuth"
+          ],
+          "enumItemLabels": [
+            "MMIX (violet)",
+            "MMIX logo (black M on white)",
+            "Donald Knuth (photo)"
+          ],
+          "enumDescriptions": [
+            "Violet tile with a white M (the original icon).",
+            "White tile with the black M from the official MMIX logo.",
+            "Photo of Donald Knuth (Alex Handy, CC BY-SA 2.0)."
+          ],
+          "markdownDescription": "Icon shown for MMIX files (`.mms`, `.mmix`, `.mmixal`). VS Code needs a window reload to show the new icon; the extension offers one."
+        },
         "mmix.diagnostics.enable": {
           "type": "boolean",
           "default": true,
@@ -122,6 +144,11 @@
       {
         "command": "mmix.insertTemplate",
         "title": "Insert Template…",
+        "category": "MMIX"
+      },
+      {
+        "command": "mmix.chooseFileIcon",
+        "title": "Choose File Icon…",
         "category": "MMIX"
       }
     ],

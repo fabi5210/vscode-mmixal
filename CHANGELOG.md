@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- New setting `mmix.fileIcon` and command *MMIX: Choose File Icon…*. The file icon can be the violet MMIX tile (default), the black M from the official MMIX logo on white, or a photo of Donald Knuth. After a change the extension offers a window reload.
+
 ## 0.2.0
 
 - Code formatter: column alignment for Format Document, Format Selection and (optionally) format-on-type. Configurable columns, tabs or spaces, opcode case fixing.
