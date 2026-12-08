@@ -3,7 +3,7 @@
   "displayName": "MMIX Assembly (MMIXAL)",
   "description": "Precise syntax highlighting, hover docs for all 256 opcodes, completion, outline, go-to-definition and diagnostics for Knuth's MMIX assembly language.",
   "version": "0.2.0",
-  "publisher": "fabi5210",
+  "publisher": "fabi-de",
   "license": "MIT",
   "icon": "icons/icon.png",
   "repository": {
