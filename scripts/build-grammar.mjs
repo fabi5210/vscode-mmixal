@@ -191,7 +191,7 @@ const grammar = {
     },
     predefined: {
       match: `(?<![A-Za-z0-9_:])(?:${alt(Object.values(PREDEFINED).join(" "))})(?![A-Za-z0-9_:])`,
-      name: "support.constant.predefined.mmix",
+      name: "constant.language.predefined.mmix",
     },
     symbol: {
       match: SYM,

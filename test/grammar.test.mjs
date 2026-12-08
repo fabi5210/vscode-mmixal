@@ -93,9 +93,9 @@ test("semicolon separates statements", () => {
 
 test("predefined symbols and operators", () => {
   const l = "        TRAP    0,Fputs,StdOut";
-  assert.equal(S(l, "Fputs"), "support.constant.predefined.mmix");
-  assert.equal(S(l, "StdOut"), "support.constant.predefined.mmix");
-  assert.equal(S("        LOC     Data_Segment", "Data_Segment"), "support.constant.predefined.mmix");
+  assert.equal(S(l, "Fputs"), "constant.language.predefined.mmix");
+  assert.equal(S(l, "StdOut"), "constant.language.predefined.mmix");
+  assert.equal(S("        LOC     Data_Segment", "Data_Segment"), "constant.language.predefined.mmix");
   assert.equal(S("        LOC     @+8", "@"), "variable.language.location-counter.mmix");
   assert.equal(S("        LOC     @+8", "+"), "keyword.operator.arithmetic.mmix");
   assert.equal(S("x       IS      1<<4", "<<"), "keyword.operator.arithmetic.mmix");

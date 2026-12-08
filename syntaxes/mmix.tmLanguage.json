@@ -308,7 +308,7 @@
     },
     "predefined": {
       "match": "(?<![A-Za-z0-9_:])(?:BinaryReadWrite|ROUND_CURRENT|Stack_Segment|Data_Segment|Pool_Segment|BinaryWrite|BinaryRead|ROUND_DOWN|ROUND_NEAR|TextWrite|ROUND_OFF|D_Handler|V_Handler|W_Handler|I_Handler|O_Handler|U_Handler|Z_Handler|X_Handler|TextRead|ROUND_UP|Fclose|Fgetws|Fwrite|Fputws|StdOut|StdErr|Fopen|Fread|Fgets|Fputs|Fseek|Ftell|StdIn|D_BIT|V_BIT|W_BIT|I_BIT|O_BIT|U_BIT|Z_BIT|X_BIT|Halt|Inf)(?![A-Za-z0-9_:])",
-      "name": "support.constant.predefined.mmix"
+      "name": "constant.language.predefined.mmix"
     },
     "symbol": {
       "match": "[A-Za-z_:][A-Za-z0-9_:]*",

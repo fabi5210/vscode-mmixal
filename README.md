@@ -46,6 +46,7 @@ swatch or color picker for it:
 - **Diagnostics**: unknown opcodes (with a hint when only the case is wrong), `$256`+, bad hex,
   undefined or duplicate labels, and unresolved `nB`/`nF`. Turn them off with
   `mmix.diagnostics.enable`.
+- **Folding** for comment blocks and `% region` / `% endregion`.
 - **Snippets**: `main`, `puts`, `halt`, `loop`, `sub`, `call`, `rj`, `ifz`, `greg`, `is`.
 - **File icon** for MMIX sources, and editor defaults that suit MMIXAL's tab-aligned columns.
 
@@ -68,6 +69,7 @@ swatch or color picker for it:
 ```sh
 npm install
 npm test          # grammar tests (vscode-textmate + oniguruma, the same engine VS Code uses) and unit tests
+./scripts/integration.sh  # end-to-end checks in a real VS Code (isolated profile): hover, definition, diagnostics, no color swatches
 npm run package   # builds dist/ and a .vsix
 code --install-extension vscode-mmixal-*.vsix
 ```

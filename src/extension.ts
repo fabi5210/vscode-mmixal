@@ -262,6 +262,31 @@ const completionProvider: vscode.CompletionItemProvider = {
   },
 };
 
+// Folding: comment blocks and "% region" / "% endregion" markers. Registering a
+// provider replaces VS Code's indentation folding, which is meaningless for
+// MMIXAL's label column.
+const foldingProvider: vscode.FoldingRangeProvider = {
+  provideFoldingRanges(doc) {
+    const out: vscode.FoldingRange[] = [];
+    const stack: number[] = [];
+    let commentStart = -1;
+    const isComment = (t: string) => /^[ \t]*[^A-Za-z0-9_:\s]/.test(t);
+    for (let i = 0; i <= doc.lineCount; i++) {
+      const t = i < doc.lineCount ? doc.lineAt(i).text : "";
+      if (/^[ \t]*(%|\/\/)\s*#?region\b/.test(t)) stack.push(i);
+      else if (/^[ \t]*(%|\/\/)\s*#?endregion\b/.test(t) && stack.length)
+        out.push(new vscode.FoldingRange(stack.pop()!, i, vscode.FoldingRangeKind.Region));
+      const c = i < doc.lineCount && isComment(t) && !/#?(end)?region\b/.test(t);
+      if (c && commentStart < 0) commentStart = i;
+      if (!c && commentStart >= 0) {
+        if (i - 1 > commentStart) out.push(new vscode.FoldingRange(commentStart, i - 1, vscode.FoldingRangeKind.Comment));
+        commentStart = -1;
+      }
+    }
+    return out;
+  },
+};
+
 // Returning no colors from a provider makes VS Code skip its built-in
 // hex-color detection, so "#FF" is never decorated as a color swatch.
 const noColorProvider: vscode.DocumentColorProvider = {
@@ -309,6 +334,7 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.languages.registerDocumentSymbolProvider(selector, symbolProvider),
     vscode.languages.registerCompletionItemProvider(selector, completionProvider),
     vscode.languages.registerColorProvider(selector, noColorProvider),
+    vscode.languages.registerFoldingRangeProvider(selector, foldingProvider),
     vscode.workspace.onDidOpenTextDocument((d) => refreshDiagnostics(d, diags)),
     vscode.workspace.onDidChangeTextDocument((e) => schedule(e.document)),
     vscode.workspace.onDidCloseTextDocument((d) => diags.delete(d.uri)),
