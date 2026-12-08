@@ -32,13 +32,48 @@ swatch or color picker for it:
 - `editor.colorDecorators` and `editor.defaultColorDecorators` are turned off for `[mmix]`.
 - An empty color provider suppresses VS Code's built-in hex-color detection.
 
+### Code formatting
+**Format Document** (`⇧⌥F`) and **Format Selection** align every line into MMIXAL's columns:
+
+```
+Main LDA $255,Msg   % load          →   Main    LDA     $255,Msg                % load
+  trap 0,Halt,0                     →           TRAP    0,Halt,0
+```
+
+- The line is split exactly the way `mmixal` splits it, and the operand field is copied verbatim.
+  Strings, character constants and expressions are never changed. Tests check that formatting
+  never changes what the parser sees.
+- Formatting uses tabs or spaces depending on the editor's indentation setting. Columns can be set
+  with `mmix.format.opcodeColumn`, `operandColumn` (default 8/16) and `commentColumn` (default 40).
+- Known opcodes written in lowercase are uppercased (`add` → `ADD`), because mmixal is
+  case-sensitive. Turn this off with `mmix.format.uppercaseOpcodes`.
+- `;`-separated statements on one line are kept, and so are comment lines.
+- Optional format-on-type: with `"editor.formatOnType": true`, a line is aligned when you press
+  Enter.
+
+### Smart autocomplete
+- **Opcode completion inserts operand placeholders.** `ADD` expands to `ADD	$X,$Y,$Z|Z`, and Tab
+  moves from operand to operand. `TRAP` offers a pick list of trap codes and streams.
+- **Context-aware operand suggestions**:
+  - `JMP`/`Bxx`/`PUSHJ`/`GETA` suggest code labels and the `nB`/`nF` references that actually
+    resolve from the current line.
+  - `GET $X,` and `PUT` suggest special registers.
+  - `TRAP 0,` suggests trap codes (`Fputs`, `Halt`…), and the third operand suggests `StdOut`…
+  - `FIX`/`FLOT` rounding operands suggest `ROUND_*`.
+  - Typing `$` suggests the registers already used in the file and the `GREG` names.
+- **Signature help** shows the operand format while you type, with the current operand highlighted.
+
+### Templates and snippets
+- **MMIX: New File from Template…** (also listed under *File → New File…*) opens a complete,
+  commented example program. **MMIX: Insert Template…** inserts one at the cursor.
+- **In an empty `.mms` file, autocomplete offers all templates.**
+- Every template was assembled with Knuth's `mmixal` and run in the `mmix` simulator.
+
 ### Language features
 - **Hover documentation for all 256 opcodes**: operand format, opcode bytes, semantics in Knuth's
   notation, a description, and running time (υ/μ). Hover also explains pseudo-ops, special
   registers and predefined symbols.
 - **Number hover**: `#FF` shows `= 255`, its binary form, its signed value and its ASCII character.
-- **Completion**: opcodes in the opcode field, and labels, special registers and predefined symbols
-  in the operand field.
 - **Go to Definition, Find References, Rename and highlighting** for labels. `2B`/`2F` jump to the
   matching `2H`.
 - **Outline / breadcrumbs**: all labels, grouped as constants (`IS`), registers (`GREG`), data
@@ -62,15 +97,17 @@ swatch or color picker for it:
 | `$256` flagged | ✅ | ❌ |
 | `#FF` never shown as a color | ✅ | ❌ |
 | Hover docs, completion, outline, go-to-definition, rename, diagnostics | ✅ | ❌ |
-| File icon, snippets | ✅ | ❌ |
+| File icon, snippets, program templates | ✅ | ❌ |
+| Code formatter (column alignment) | ✅ | ❌ |
+| Context-aware autocomplete with operand placeholders and signature help | ✅ | ❌ |
 
 ## Development
 
 ```sh
 npm install
-npm test          # grammar tests (vscode-textmate + oniguruma, the same engine VS Code uses) and unit tests
-./scripts/integration.sh  # end-to-end checks in a real VS Code (isolated profile): hover, definition, diagnostics, no color swatches
-npm run package   # builds dist/ and a .vsix
+npm test
+./scripts/integration.sh
+npm run package
 code --install-extension vscode-mmixal-*.vsix
 ```
 

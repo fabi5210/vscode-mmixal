@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Code formatter: column alignment for Format Document, Format Selection and (optionally) format-on-type. Configurable columns, tabs or spaces, opcode case fixing.
+- Smarter autocomplete: opcode snippets with operand placeholders, context-aware operand suggestions, `$` register completion and signature help.
+- Program templates: *MMIX: New File from Template…*, *MMIX: Insert Template…*, and template suggestions in empty files.
+- More snippets.
+- New test suites for the formatter and cursor context; more integration checks in a real VS Code.
+
 ## 0.1.0
 
 - Initial release: column-aware MMIXAL grammar, hover docs for all 256 opcodes, completion, snippets, outline, go-to-definition, references, rename, diagnostics, file icon. `#FF` is a hex number, never a color.

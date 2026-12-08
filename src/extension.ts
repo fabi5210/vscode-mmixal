@@ -11,6 +11,8 @@ import {
 } from "./parser";
 import { aliases, instructions, predefinedSymbols, pseudoOps, specialRegisters } from "./data";
 import { computeProblems } from "./diagnostics";
+import { createCompletionProvider, signatureHelpProvider } from "./completion";
+import { FormatOptions, formatLine } from "./formatter";
 
 const LANG = "mmix";
 const selector: vscode.DocumentSelector = { language: LANG };
@@ -233,35 +235,6 @@ const symbolProvider: vscode.DocumentSymbolProvider = {
   },
 };
 
-const completionProvider: vscode.CompletionItemProvider = {
-  provideCompletionItems(doc, pos) {
-    const line = doc.lineAt(pos.line).text.slice(0, pos.character);
-    if (/^[ \t]*[^A-Za-z0-9_:\s]/.test(line)) return; // comment line
-    // Field index: 0 label, 1 opcode, 2 operands, 3 comment.
-    const m = /^(\S*)(?:([ \t]+)(\S*))?(?:([ \t]+)(\S*))?([ \t]+.*)?$/.exec(line);
-    const field = !m ? 3 : m[6] !== undefined ? 3 : m[4] !== undefined ? 2 : m[2] !== undefined ? 1 : 0;
-    const items: vscode.CompletionItem[] = [];
-    const add = (label: string, kind: vscode.CompletionItemKind, detail: string, doc?: vscode.MarkdownString | string, sort = "1") => {
-      const it = new vscode.CompletionItem(label, kind);
-      it.detail = detail;
-      it.documentation = doc;
-      it.sortText = sort + label;
-      items.push(it);
-    };
-    if (field === 1) {
-      for (const i of instructions.values()) add(i.name, vscode.CompletionItemKind.Keyword, `${i.operands} — ${i.summary}`, opcodeDoc(i.name));
-      for (const a of aliases.values()) add(a.name, vscode.CompletionItemKind.Keyword, `${a.operands} — ${a.summary}`, opcodeDoc(a.name));
-      for (const s of pseudoOps.values()) add(s.name, vscode.CompletionItemKind.Struct, `${s.operands} — ${s.summary}`, opcodeDoc(s.name), "0");
-    } else if (field === 2) {
-      const p = parsed(doc);
-      for (const [name, defs] of p.definitions) add(name, vscode.CompletionItemKind.Reference, `label, line ${defs[0].line + 1}`, undefined, "0");
-      for (const r of specialRegisters.values()) add(r.name, vscode.CompletionItemKind.Variable, r.summary, r.description, "2");
-      for (const s of predefinedSymbols.values()) add(s.name, vscode.CompletionItemKind.Constant, `= ${s.value}`, s.summary, "3");
-    }
-    return items;
-  },
-};
-
 // Folding: comment blocks and "% region" / "% endregion" markers. Registering a
 // provider replaces VS Code's indentation folding, which is meaningless for
 // MMIXAL's label column.
@@ -315,6 +288,73 @@ function refreshDiagnostics(doc: vscode.TextDocument, col: vscode.DiagnosticColl
   );
 }
 
+// ---- formatting --------------------------------------------------------------
+function formatOptions(doc: vscode.TextDocument, o: vscode.FormattingOptions): FormatOptions {
+  const c = vscode.workspace.getConfiguration("mmix.format", doc);
+  return {
+    useTabs: !o.insertSpaces,
+    tabSize: o.tabSize,
+    opcodeColumn: c.get("opcodeColumn", 8),
+    operandColumn: c.get("operandColumn", 16),
+    commentColumn: c.get("commentColumn", 40),
+    alignComments: c.get("alignComments", true),
+    uppercaseOpcodes: c.get("uppercaseOpcodes", true),
+  };
+}
+
+function formatLines(doc: vscode.TextDocument, from: number, to: number, o: vscode.FormattingOptions): vscode.TextEdit[] {
+  const opts = formatOptions(doc, o);
+  const edits: vscode.TextEdit[] = [];
+  for (let i = from; i <= to; i++) {
+    const line = doc.lineAt(i);
+    const formatted = formatLine(line.text, opts);
+    if (formatted !== line.text) edits.push(vscode.TextEdit.replace(line.range, formatted));
+  }
+  return edits;
+}
+
+const formattingProvider: vscode.DocumentFormattingEditProvider & vscode.DocumentRangeFormattingEditProvider & vscode.OnTypeFormattingEditProvider = {
+  provideDocumentFormattingEdits: (doc, o) => formatLines(doc, 0, doc.lineCount - 1, o),
+  provideDocumentRangeFormattingEdits: (doc, r, o) => formatLines(doc, r.start.line, r.end.line, o),
+  // On Enter, align the line that was just finished (requires editor.formatOnType).
+  provideOnTypeFormattingEdits: (doc, pos, _ch, o) => (pos.line > 0 ? formatLines(doc, pos.line - 1, pos.line - 1, o) : []),
+};
+
+// ---- templates -------------------------------------------------------------------
+interface Template {
+  title: string;
+  description: string;
+  body: string;
+}
+let templateCache: Template[] | undefined;
+async function loadTemplates(extUri: vscode.Uri): Promise<Template[]> {
+  if (templateCache) return templateCache;
+  const dir = vscode.Uri.joinPath(extUri, "templates");
+  const out: Template[] = [];
+  try {
+    for (const [name, type] of await vscode.workspace.fs.readDirectory(dir)) {
+      if (type !== vscode.FileType.File || !name.endsWith(".mms")) continue;
+      const text = new TextDecoder().decode(await vscode.workspace.fs.readFile(vscode.Uri.joinPath(dir, name)));
+      const [first, ...rest] = text.split(/\r?\n/);
+      const m = /^%\s*Template:\s*(.+?)\s*[—–-]\s*(.*)$/.exec(first);
+      out.push(m ? { title: m[1], description: m[2], body: rest.join("\n") } : { title: name, description: "", body: text });
+    }
+  } catch {
+    /* no templates shipped */
+  }
+  out.sort((a, b) => a.title.localeCompare(b.title));
+  return (templateCache = out);
+}
+
+async function pickTemplate(extUri: vscode.Uri): Promise<Template | undefined> {
+  const templates = await loadTemplates(extUri);
+  const pick = await vscode.window.showQuickPick(
+    templates.map((t) => ({ label: t.title, detail: t.description, t })),
+    { placeHolder: "Choose an MMIX program template", matchOnDetail: true },
+  );
+  return pick?.t;
+}
+
 export function activate(context: vscode.ExtensionContext) {
   const diags = vscode.languages.createDiagnosticCollection(LANG);
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -332,7 +372,33 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.languages.registerDocumentHighlightProvider(selector, highlightProvider),
     vscode.languages.registerRenameProvider(selector, renameProvider),
     vscode.languages.registerDocumentSymbolProvider(selector, symbolProvider),
-    vscode.languages.registerCompletionItemProvider(selector, completionProvider),
+    vscode.languages.registerCompletionItemProvider(
+      selector,
+      createCompletionProvider({
+        parsed,
+        opcodeDoc,
+        templates: () => loadTemplates(context.extensionUri),
+        operandColumn: () => vscode.workspace.getConfiguration("mmix.format").get("operandColumn", 16),
+      }),
+      "$",
+      ",",
+    ),
+    vscode.languages.registerSignatureHelpProvider(selector, signatureHelpProvider, { triggerCharacters: [",", " ", "\t"], retriggerCharacters: [","] }),
+    vscode.languages.registerDocumentFormattingEditProvider(selector, formattingProvider),
+    vscode.languages.registerDocumentRangeFormattingEditProvider(selector, formattingProvider),
+    vscode.languages.registerOnTypeFormattingEditProvider(selector, formattingProvider, "\n"),
+    vscode.commands.registerCommand("mmix.newFromTemplate", async () => {
+      const t = await pickTemplate(context.extensionUri);
+      if (!t) return;
+      const doc = await vscode.workspace.openTextDocument({ language: LANG, content: t.body });
+      await vscode.window.showTextDocument(doc);
+    }),
+    vscode.commands.registerCommand("mmix.insertTemplate", async () => {
+      const editor = vscode.window.activeTextEditor;
+      if (!editor) return;
+      const t = await pickTemplate(context.extensionUri);
+      if (t) await editor.edit((e) => e.insert(editor.selection.active, t.body));
+    }),
     vscode.languages.registerColorProvider(selector, noColorProvider),
     vscode.languages.registerFoldingRangeProvider(selector, foldingProvider),
     vscode.workspace.onDidOpenTextDocument((d) => refreshDiagnostics(d, diags)),

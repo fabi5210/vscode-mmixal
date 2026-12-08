@@ -1,7 +1,7 @@
 {
   "Program skeleton": {
     "prefix": "main",
-    "description": "Minimal MMIX program with data segment and Main entry point",
+    "description": "Complete MMIX program: data segment with a string, Main entry point, Fputs and Halt",
     "body": [
       "\tLOC\tData_Segment",
       "\tGREG\t@",
@@ -14,54 +14,238 @@
       "\tTRAP\t0,Halt,0"
     ]
   },
+  "Data segment header": {
+    "prefix": "data",
+    "description": "Switch to the data segment and allocate a base register (LOC Data_Segment / GREG @)",
+    "body": ["\tLOC\tData_Segment", "\tGREG\t@\t% base address for the data below", "$0"]
+  },
+  "Text segment header": {
+    "prefix": "text",
+    "description": "Switch to the text segment at #100 and define Main",
+    "body": ["\tLOC\t#100", "Main\t${1:SWYM}\t% program starts here", "\t$0", "\tTRAP\t0,Halt,0"]
+  },
   "Print string": {
     "prefix": "puts",
     "description": "Print a NUL-terminated string to StdOut via Fputs",
-    "body": ["\tLDA\t\\$255,${1:Msg}", "\tTRAP\t0,Fputs,StdOut"]
+    "body": ["\tLDA\t\\$255,${1:Msg}", "\tTRAP\t0,Fputs,${2|StdOut,StdErr|}"]
   },
   "Halt": {
     "prefix": "halt",
-    "description": "Terminate the program",
+    "description": "Terminate the program (TRAP 0,Halt,0)",
     "body": ["\tTRAP\t0,Halt,0"]
   },
-  "Counting loop": {
-    "prefix": "loop",
-    "description": "Count a register down to zero using local labels",
+  "Byte string": {
+    "prefix": "byte",
+    "description": "NUL-terminated string with trailing newline (BYTE \"...\",#a,0)",
+    "body": ["${1:Str}\tBYTE\t\"${2:text}\",#a,0"]
+  },
+  "Octa array": {
+    "prefix": "octa",
+    "description": "Array of octabytes (8 bytes each) plus a constant with its length",
+    "body": ["${1:Array}\tOCTA\t${2:1,2,3,4}", "${3:N}\tIS\t${4:4}\t% number of elements"]
+  },
+  "Zero-filled buffer": {
+    "prefix": "buffer",
+    "description": "Octa-aligned, zero-filled buffer reserved with LOC (unwritten memory reads as zero)",
     "body": [
-      "\tSET\t\\$${1:1},${2:10}",
-      "${3:1}H\t$0",
-      "\tSUB\t\\$${1:1},\\$${1:1},1",
-      "\tPBP\t\\$${1:1},${3:1}B"
+      "${2:BufSize}\tIS\t${3:256}",
+      "\tLOC\t(@+7)&-8\t% align to an octabyte",
+      "${1:Buffer}\tLOC\t@+${2:BufSize}\t% label gets the old @"
     ]
   },
-  "Subroutine": {
+  "Constant": {
+    "prefix": "is",
+    "description": "Define a symbolic constant or register alias with IS",
+    "body": ["${1:name}\tIS\t${2:0}"]
+  },
+  "Global register": {
+    "prefix": "greg",
+    "description": "Allocate a global register with an initial value",
+    "body": ["${1:name}\tGREG\t${2:0}"]
+  },
+  "Fgets call": {
+    "prefix": "fgets",
+    "description": "Read a line: $255 points to OCTA (buffer,size); returns byte count, negative on EOF/error",
+    "body": [
+      "\tLDA\t\\$255,${1:InArgs}\t% -> OCTA buffer,size",
+      "\tTRAP\t0,Fgets,${2:StdIn}",
+      "\tBN\t\\$255,${3:Eof}\t% negative: EOF or error"
+    ]
+  },
+  "Fputs call": {
+    "prefix": "fputs",
+    "description": "Write a NUL-terminated string to a file handle; $255 holds the string address",
+    "body": ["\tLDA\t\\$255,${1:Msg}", "\tTRAP\t0,Fputs,${2:StdOut}"]
+  },
+  "Fopen call": {
+    "prefix": "fopen",
+    "description": "Open a file: $255 points to OCTA (name,mode); handle in the Z field; negative on error",
+    "body": [
+      "\tLDA\t\\$255,${1:FileArgs}\t% -> OCTA name,mode",
+      "\tTRAP\t0,Fopen,${2:3}\t% handle 3..255",
+      "\tBN\t\\$255,${3:Error}"
+    ]
+  },
+  "Fopen argument block": {
+    "prefix": "fopenargs",
+    "description": "Argument block for Fopen in the data segment: OCTA name,mode plus the file name",
+    "body": [
+      "${2:Name}\tBYTE\t\"${3:file.txt}\",0",
+      "\tLOC\t(@+7)&-8",
+      "${1:FileArgs}\tOCTA\t${2:Name},${4|TextRead,TextWrite,BinaryRead,BinaryWrite,BinaryReadWrite|}"
+    ]
+  },
+  "Buffer argument block": {
+    "prefix": "bufargs",
+    "description": "Argument block for Fgets/Fread/Fwrite/Fgetws/Fputws: OCTA buffer,size",
+    "body": ["${1:Args}\tOCTA\t${2:Buffer},${3:BufSize}\t% buffer address, size"]
+  },
+  "Fread call": {
+    "prefix": "fread",
+    "description": "Read size bytes: $255 points to OCTA (buffer,size); result is negative if fewer were read",
+    "body": [
+      "\tLDA\t\\$255,${1:Args}\t% -> OCTA buffer,size",
+      "\tTRAP\t0,Fread,${2:3}",
+      "\tBN\t\\$255,${3:Error}"
+    ]
+  },
+  "Fwrite call": {
+    "prefix": "fwrite",
+    "description": "Write size bytes: $255 points to OCTA (buffer,size); negative on error",
+    "body": [
+      "\tLDA\t\\$255,${1:Args}\t% -> OCTA buffer,size",
+      "\tTRAP\t0,Fwrite,${2:3}",
+      "\tBN\t\\$255,${3:Error}"
+    ]
+  },
+  "Fclose call": {
+    "prefix": "fclose",
+    "description": "Close a file handle opened with Fopen",
+    "body": ["\tTRAP\t0,Fclose,${1:3}"]
+  },
+  "Leaf subroutine": {
     "prefix": "sub",
-    "description": "Subroutine called with PUSHJ, returning one value with POP",
-    "body": ["% ${1:Name}: ${2:description}", "${1:Name}\t$0", "\tPOP\t${3:1},0"]
+    "description": "Leaf subroutine (no nested calls): arguments arrive in $0, $1, ...; returns $0 with POP 1,0",
+    "body": [
+      "% ${1:Name}: ${2:description}",
+      "${1:Name}\t${3:SET}\t\\$0,\\$0\t% arguments in \\$0, \\$1, ...",
+      "\t$0",
+      "\tPOP\t${4:1},0\t% return \\$0"
+    ]
+  },
+  "Nested subroutine": {
+    "prefix": "func",
+    "description": "Subroutine that calls others: saves rJ with GET on entry and restores it with PUT before POP",
+    "body": [
+      "% ${1:Name}: ${2:description}",
+      "${1:Name}\tGET\t\\$${3:1},rJ\t% save return address",
+      "\t$0",
+      "\tPUT\trJ,\\$${3:1}\t% restore return address",
+      "\tPOP\t${4:1},0"
+    ]
   },
   "Call subroutine": {
     "prefix": "call",
-    "description": "PUSHJ call of a subroutine",
-    "body": ["\tPUSHJ\t\\$${1:2},${2:Name}"]
+    "description": "PUSHJ call: arguments go in $(X+1), $(X+2), ...; the result comes back in $X",
+    "body": [
+      "\tSET\t\\$${3:3},${4:0}\t% first argument",
+      "\tPUSHJ\t\\$${1:2},${2:Name}\t% \\$${1:2} <- result"
+    ]
   },
   "Save/restore rJ": {
     "prefix": "rj",
     "description": "Save rJ before a nested PUSHJ and restore it afterwards",
     "body": ["\tGET\t\\$${1:1},rJ", "\t$0", "\tPUT\trJ,\\$${1:1}"]
   },
+  "Counting loop": {
+    "prefix": "loop",
+    "description": "Count a register down to zero using a local label (1H / 1B)",
+    "body": [
+      "\tSET\t\\$${1:1},${2:10}\t% iterations",
+      "${3:1}H\t${4:SWYM}\t% loop body",
+      "\t$0",
+      "\tSUB\t\\$${1:1},\\$${1:1},1",
+      "\tPBP\t\\$${1:1},${3:1}B"
+    ]
+  },
+  "For loop": {
+    "prefix": "for",
+    "description": "for (i = start; i < end; i++) with CMP and a probable branch back",
+    "body": [
+      "\tSET\t\\$${1:1},${2:0}\t% i <- start",
+      "${3:1}H\t${4:SWYM}\t% loop body",
+      "\t$0",
+      "\tADD\t\\$${1:1},\\$${1:1},1\t% i++",
+      "\tCMP\t\\$${5:2},\\$${1:1},${6:10}",
+      "\tPBN\t\\$${5:2},${3:1}B\t% repeat while i < end"
+    ]
+  },
+  "While loop": {
+    "prefix": "while",
+    "description": "while (a < b) loop with the test at the bottom (jump to the test first)",
+    "body": [
+      "\tJMP\t${1:2}F\t% test the condition first",
+      "${2:1}H\t${3:SWYM}\t% loop body",
+      "\t$0",
+      "${1:2}H\tCMP\t\\$${4:3},\\$${5:1},${6:\\$2}",
+      "\tPBN\t\\$${4:3},${2:1}B\t% repeat while a < b"
+    ]
+  },
   "If zero": {
     "prefix": "ifz",
-    "description": "Skip a block when the register is non-zero",
-    "body": ["\tBNZ\t\\$${1:1},${2:1}F", "\t$0", "${2:1}H\tSWYM"]
+    "description": "Run a block only when the register is zero",
+    "body": ["\tBNZ\t\\$${1:1},${2:1}F\t% skip unless zero", "\t$0", "${2:1}H\tSWYM"]
   },
-  "Global register": {
-    "prefix": "greg",
-    "description": "Allocate a global register",
-    "body": ["${1:name}\tGREG\t${2:0}"]
+  "If/else": {
+    "prefix": "ifelse",
+    "description": "if/else with local labels: the branch jumps to the else part when the condition fails",
+    "body": [
+      "\t${1|BZ,BNZ,BN,BNN,BP,BNP,BOD,BEV|}\t\\$${2:1},${3:1}F\t% condition fails -> else",
+      "\t${4:SWYM}\t% then part",
+      "\tJMP\t${5:2}F",
+      "${3:1}H\t${6:SWYM}\t% else part",
+      "${5:2}H\tSWYM\t% end if$0"
+    ]
   },
-  "Constant": {
-    "prefix": "is",
-    "description": "Define a symbolic constant",
-    "body": ["${1:name}\tIS\t${2:0}"]
+  "Compare and branch": {
+    "prefix": "cmpb",
+    "description": "Compare two registers (CMP gives -1, 0, 1) and branch on the result",
+    "body": [
+      "\t${1|CMP,CMPU|}\t\\$${2:3},\\$${3:1},${4:\\$2}\t% -1, 0 or 1",
+      "\t${5|BN,BZ,BP,BNN,BNZ,BNP|}\t\\$${2:3},${6:Target}"
+    ]
+  },
+  "Swap registers": {
+    "prefix": "swap",
+    "description": "Swap two registers through a temporary register",
+    "body": [
+      "\tSET\t\\$${3:3},\\$${1:1}\t% t <- a",
+      "\tSET\t\\$${1:1},\\$${2:2}\t% a <- b",
+      "\tSET\t\\$${2:2},\\$${3:3}\t% b <- t"
+    ]
+  },
+  "PREFIX block": {
+    "prefix": "prefix",
+    "description": "Namespace block: symbols inside get the prefix; ':' before a name makes it global",
+    "body": ["\tPREFIX\t${1:Name}:", "$0", "\tPREFIX\t:\t% back to the global namespace"]
+  },
+  "Print decimal routine": {
+    "prefix": "printdec",
+    "description": "PrintDec(n) subroutine printing an unsigned octa in decimal (needs NumEnd: LOC @+20 then BYTE 0)",
+    "body": [
+      "% PrintDec(n): print unsigned n in decimal to StdOut.",
+      "% Data: \tLOC\t@+20 / NumEnd\tBYTE\t0",
+      "PrintDec\tLDA\t\\$1,NumEnd",
+      "\tPUT\trD,0\t% high half of the dividend",
+      "1H\tDIVU\t\\$0,\\$0,10\t% \\$0 <- \\$0/10, rR <- remainder",
+      "\tGET\t\\$2,rR",
+      "\tINCL\t\\$2,'0'",
+      "\tSUB\t\\$1,\\$1,1",
+      "\tSTB\t\\$2,\\$1,0\t% store digits right to left",
+      "\tPBNZ\t\\$0,1B",
+      "\tSET\t\\$255,\\$1",
+      "\tTRAP\t0,Fputs,StdOut",
+      "\tPOP\t0,0"
+    ]
   }
 }

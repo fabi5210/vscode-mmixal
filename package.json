@@ -2,30 +2,66 @@
   "name": "vscode-mmixal",
   "displayName": "MMIX Assembly (MMIXAL)",
   "description": "Precise syntax highlighting, hover docs for all 256 opcodes, completion, outline, go-to-definition and diagnostics for Knuth's MMIX assembly language.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "fabi5210",
   "license": "MIT",
   "icon": "icons/icon.png",
-  "repository": { "type": "git", "url": "https://github.com/fabi5210/vscode-mmixal" },
-  "engines": { "vscode": "^1.85.0" },
-  "categories": ["Programming Languages", "Snippets"],
-  "keywords": ["mmix", "mmixal", "knuth", "taocp", "assembly", "asm"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fabi5210/vscode-mmixal"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Formatters"
+  ],
+  "keywords": [
+    "mmix",
+    "mmixal",
+    "knuth",
+    "taocp",
+    "assembly",
+    "asm"
+  ],
   "main": "./dist/extension.js",
   "activationEvents": [],
   "contributes": {
     "languages": [
       {
         "id": "mmix",
-        "aliases": ["MMIX", "MMIXAL", "mmix"],
-        "extensions": [".mms", ".mmix", ".mmixal"],
+        "aliases": [
+          "MMIX",
+          "MMIXAL",
+          "mmix"
+        ],
+        "extensions": [
+          ".mms",
+          ".mmix",
+          ".mmixal"
+        ],
         "configuration": "./language-configuration.json",
-        "icon": { "light": "./icons/mmix-file-light.svg", "dark": "./icons/mmix-file-dark.svg" }
+        "icon": {
+          "light": "./icons/mmix-file-light.svg",
+          "dark": "./icons/mmix-file-dark.svg"
+        }
       }
     ],
     "grammars": [
-      { "language": "mmix", "scopeName": "source.mmix", "path": "./syntaxes/mmix.tmLanguage.json" }
+      {
+        "language": "mmix",
+        "scopeName": "source.mmix",
+        "path": "./syntaxes/mmix.tmLanguage.json"
+      }
     ],
-    "snippets": [{ "language": "mmix", "path": "./snippets/mmix.code-snippets" }],
+    "snippets": [
+      {
+        "language": "mmix",
+        "path": "./snippets/mmix.code-snippets"
+      }
+    ],
     "configurationDefaults": {
       "[mmix]": {
         "editor.colorDecorators": false,
@@ -33,7 +69,9 @@
         "editor.insertSpaces": false,
         "editor.tabSize": 8,
         "editor.detectIndentation": false,
-        "editor.wordBasedSuggestions": "off"
+        "editor.wordBasedSuggestions": "off",
+        "editor.defaultFormatter": "fabi5210.vscode-mmixal",
+        "editor.suggest.showWords": false
       }
     },
     "configuration": {
@@ -43,8 +81,63 @@
           "type": "boolean",
           "default": true,
           "description": "Report unknown opcodes, invalid registers, undefined and duplicate labels."
+        },
+        "mmix.format.opcodeColumn": {
+          "type": "number",
+          "default": 8,
+          "minimum": 1,
+          "description": "Column (0-based) where the opcode field starts. With tabs it is rounded up to the next tab stop."
+        },
+        "mmix.format.operandColumn": {
+          "type": "number",
+          "default": 16,
+          "minimum": 2,
+          "description": "Column (0-based) where the operand field starts."
+        },
+        "mmix.format.commentColumn": {
+          "type": "number",
+          "default": 40,
+          "minimum": 3,
+          "description": "Column (0-based) where trailing comments are aligned."
+        },
+        "mmix.format.alignComments": {
+          "type": "boolean",
+          "default": true,
+          "description": "Align trailing comments to mmix.format.commentColumn."
+        },
+        "mmix.format.uppercaseOpcodes": {
+          "type": "boolean",
+          "default": true,
+          "description": "Convert known opcodes written in lowercase (e.g. add) to uppercase, since mmixal is case-sensitive."
         }
       }
+    },
+    "commands": [
+      {
+        "command": "mmix.newFromTemplate",
+        "title": "New File from Template…",
+        "category": "MMIX",
+        "shortTitle": "MMIX Program"
+      },
+      {
+        "command": "mmix.insertTemplate",
+        "title": "Insert Template…",
+        "category": "MMIX"
+      }
+    ],
+    "menus": {
+      "file/newFile": [
+        {
+          "command": "mmix.newFromTemplate",
+          "group": "file"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "mmix.insertTemplate",
+          "when": "editorLangId == mmix"
+        }
+      ]
     }
   },
   "scripts": {
